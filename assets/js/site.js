@@ -193,7 +193,7 @@
       el.appendChild(document.createTextNode(' '));
     });
   });
-  observeOnce(reveals, 'in-view', { threshold: 0.2 }, true);
+  observeOnce(reveals, 'in-view', { threshold: 0.1 });
 
   /* ---------- Projects hover preview ---------- */
   var projectItems = $$('.project-list > li');
@@ -326,7 +326,7 @@
   })();
 
   /* ---------- Creative rows + contact parallax ---------- */
-  if (ScrollTrigger && !reduceMotion) {
+  if (ScrollTrigger && !reduceMotion && window.matchMedia('(min-width: 901px)').matches) {
     if ($('.creative')) $$('.slide-row').forEach(function (row) {
       var dir = Number(row.dataset.dir) || 1;
       gsap.fromTo(row, { x: 0 }, { x: 150 * dir, ease: 'none', scrollTrigger: { trigger: '.creative', start: 'top bottom', end: 'bottom top', scrub: true } });

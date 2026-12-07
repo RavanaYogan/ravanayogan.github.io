@@ -427,3 +427,59 @@ html:not(.js) .timeline-progress { transform: scaleY(1); }
 @media (max-width: 900px) { .hero-text { top: auto; bottom: clamp(150px, 26vh, 240px); } }
 .menu-body { scrollbar-width: none; -ms-overflow-style: none; }
 .menu-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Hidden page scrollbar; scrolling still works */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ---------- Mobile layout ---------- */
+html, body { overflow-x: hidden; }
+main, .creative, .contact { overflow-x: clip; }
+@media (max-width: 900px) {
+  .circle-wrap { display: none; }
+  .creative { padding-bottom: 60px; }
+  .slide-row { width: 140vw; left: -20vw; gap: 12px; margin-bottom: 12px; }
+  .slide-card { width: 46%; height: 34vw; min-height: 0; }
+  .contact-body { padding-top: 90px; }
+  .contact-info { margin-top: 70px; }
+  .contact-cta { margin-top: 30px; }
+  .contact-links { margin-top: 40px; gap: 12px; }
+}
+@media (max-width: 640px) {
+  :root { --pad: 20px; }
+  .about, .projects, .timeline-section, .stack-section, .creative, .sports { margin-top: 72px; }
+  .page-hero + .section { margin-top: 48px; }
+  .stack-section + .projects { margin-top: 40px; }
+  .page-hero { min-height: 0; padding-top: 120px; padding-bottom: 44px; }
+  .page-hero h1 { margin: 12px 0 18px; }
+  .page-hero h1::after { margin-top: 14px; }
+  .eyebrow { margin-bottom: 24px; }
+  .section-title { margin-bottom: 12px; }
+  .about-top { gap: 18px; }
+  .about-side { gap: 22px; }
+  .btn-circle { width: 112px; height: 112px; font-size: 15px; }
+  .about-photo { margin-top: 40px; gap: 24px; }
+  .about-photo img { width: 140px; }
+  .about-facts { gap: 16px; }
+  .about-facts dd { font-size: 16px; }
+  .filters { margin: 20px 0 32px; gap: 8px; }
+  .filter { padding: 7px 14px; font-size: 13px; }
+  .timeline { padding-left: 30px; }
+  .timeline::before, .timeline-progress { left: 8px; }
+  .t-item::before { left: -28px; width: 12px; height: 12px; }
+  .t-item { padding-bottom: 44px; }
+  .t-item .role { margin-top: 16px; }
+  .stack-grid { gap: 22px; margin-top: 0; }
+  .stack-group h3 { margin-bottom: 10px; }
+  .tech { padding: 6px 11px; font-size: 13px; }
+  .stack-result { margin-top: 18px; min-height: 0; }
+  .project-row { padding: 22px 4px; }
+  .project-row h3 { font-size: 26px; }
+  .project-list { margin-top: 0; }
+  .more-work { margin-top: 36px; }
+  .sports-list { gap: 28px; }
+  .contact-title h2 { font-size: 40px; }
+  .contact-info { padding: 20px var(--pad) 30px; gap: 24px; }
+  .contact-info > div { gap: 24px; }
+  .contact-links .btn-round { width: 100%; padding: 14px 20px; }
+}
