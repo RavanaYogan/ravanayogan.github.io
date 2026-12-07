@@ -337,10 +337,10 @@
 
   /* ---------- Local time (Bangalore) ---------- */
   (function clock() {
-    var el = $('#local-time');
-    if (!el || !window.Intl) return;
+    var els = $$('#local-time, #local-time-page');
+    if (!els.length || !window.Intl) return;
     var fmt = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
-    var tick = function () { el.textContent = fmt.format(new Date()) + ' IST'; };
+    var tick = function () { var t = fmt.format(new Date()) + ' IST'; els.forEach(function (el) { el.textContent = t; }); };
     tick();
     setInterval(tick, 30000);
   })();
