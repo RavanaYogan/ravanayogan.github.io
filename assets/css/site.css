@@ -254,20 +254,20 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .project-row .sub-links a { text-underline-offset: 3px; }
 
 .modal-container {
-  position: fixed; top: 50%; left: 50%; z-index: 3; width: 400px; height: 350px; overflow: hidden;
+  position: fixed; top: 50%; left: 50%; z-index: 3; width: 280px; height: 240px; overflow: hidden;
   pointer-events: none; background: #fff; transform: translate(-50%, -50%) scale(0);
   transition: transform .4s cubic-bezier(.32, 0, .67, 0);
 }
 .modal-slider { position: relative; height: 100%; width: 100%; transition: top .5s var(--ease); top: 0; }
-.modal { height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; padding: 30px; }
+.modal { height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal img { max-height: 100%; width: auto; max-width: 100%; object-fit: contain; box-shadow: 0 20px 50px rgba(0,0,0,.35); border-radius: 6px; }
 .modal .card-text { color: #fff; text-align: center; }
-.modal .card-text strong { display: block; font-size: 34px; font-weight: 500; line-height: 1.1; }
+.modal .card-text strong { display: block; font-size: 24px; font-weight: 500; line-height: 1.1; }
 .modal .card-text small { display: block; margin-top: 10px; font-size: 13px; opacity: .75; letter-spacing: .06em; text-transform: uppercase; }
 .view-cursor, .view-label {
-  position: fixed; top: 0; left: 0; z-index: 4; width: 80px; height: 80px; border-radius: 50%;
+  position: fixed; top: 0; left: 0; z-index: 4; width: 64px; height: 64px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; pointer-events: none;
-  color: #fff; font-size: 14px; font-weight: 300; background: var(--red);
+  color: #fff; font-size: 13px; font-weight: 300; background: var(--red);
   transform: translate(-50%, -50%) scale(0); transition: transform .4s cubic-bezier(.32, 0, .67, 0);
 }
 .view-label { background: transparent; }

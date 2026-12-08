@@ -25,8 +25,10 @@
       html.classList.remove('intro', 'locked');
       return;
     }
-    // Tamil, Malayalam, Kannada, Hindi, Telugu, Marathi, English, Arabic, Russian, Punjabi, Japanese
-    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'योगन', 'YOGAN', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン'];
+    // Tamil, Malayalam, Kannada, Hindi, Telugu, Bengali, Gujarati, Odia, English, Arabic, Russian, Punjabi, Japanese
+    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'যোগান', 'યોગન', 'ଯୋଗନ', 'YOGAN', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン'];
+    var FIRST = 1100, STEP = 330, HOLD = 500;
+    var total = FIRST + STEP * (words.length - 1) + HOLD;
     var wordEl = $('#preloader-word');
     var path = $('path', pre);
     var w = window.innerWidth, h = window.innerHeight;
@@ -39,25 +41,25 @@
     var i = 0;
     var cycle = function () {
       if (i >= words.length - 1) return;
-      setTimeout(function () { i++; wordEl.textContent = words[i]; cycle(); }, i === 0 ? 700 : 130);
+      setTimeout(function () { i++; wordEl.textContent = words[i]; cycle(); }, i === 0 ? FIRST : STEP);
     };
     cycle();
 
     setTimeout(function () {
       html.classList.remove('locked');
       window.scrollTo(0, 0);
-      gsap.to(path, { attr: { d: targetPath }, duration: 1, ease: 'power4.inOut', delay: 0.3 });
+      gsap.to(path, { attr: { d: targetPath }, duration: 1.6, ease: 'power3.inOut', delay: 0.3 });
       gsap.to(pre, {
-        y: -h, duration: 0.8, ease: 'power4.inOut', delay: 0.4,
+        y: -h, duration: 1.4, ease: 'power3.inOut', delay: 0.4,
         onComplete: function () {
           pre.remove();
           html.classList.remove('intro');
           try { sessionStorage.setItem('introPlayed', '1'); } catch (e) {}
         }
       });
-      gsap.to(landingInner, { y: 0, duration: 0.6, ease: 'power2.out', delay: 0.5 });
-      gsap.to(heroLayers, { scale: 1, duration: 1.6, ease: 'power3.out', delay: 0.4 });
-    }, 2000);
+      gsap.to(landingInner, { y: 0, duration: 1.1, ease: 'power2.out', delay: 0.8 });
+      gsap.to(heroLayers, { scale: 1, duration: 2.2, ease: 'power3.out', delay: 0.6 });
+    }, total);
   })();
 
   /* ---------- Hero marquee ---------- */
