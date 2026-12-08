@@ -10,7 +10,7 @@
 <meta name="google-site-verification" content="M_SCVXuddBlFRqDTl13TZsKl7Fs3Bm5uGhvu60Ho-bA">
 <meta name="author" content="Ravana Yogan">
 <meta name="theme-color" content="#141516">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -109,25 +109,62 @@
           "@type": "ListItem",
           "position": 1,
           "item": {
-            "@type": "SoftwareSourceCode",
-            "name": "Notch Island for Linux",
-            "url": "https://ravanayogan.github.io/notch-island/",
-            "codeRepository": "https://github.com/RavanaYogan/notch-island",
-            "programmingLanguage": "JavaScript",
-            "dateCreated": "2026-12-02",
-            "description": "A Dynamic Island and MacBook-style notch for GNOME on Ubuntu and Fedora: live activities, media player with synced lyrics, timer, file shelf, clipboard history, control centre and live AI agent usage.",
+            "@type": "SoftwareApplication",
+            "name": "Jarvis voice assistant",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Windows",
+            "dateCreated": "2026-10-30",
+            "description": "A personal voice assistant for Windows built only from free tools. Press a hotkey, speak a command, and it opens apps, sets volume and brightness, manages windows, timers and phone calls, then confirms out loud. Runs offline on Qwen3 4B through Ollama with faster-whisper speech recognition, Kokoro voices, local RAG memory in SQLite and a hologram face with lip sync. A second character, Ravana, handles conversation.",
             "author": {
               "@id": "https://ravanayogan.github.io/#person"
             },
-            "@id": "https://ravanayogan.github.io/projects/#notch-island",
-            "keywords": "JavaScript, GJS, GNOME Shell",
-            "image": "https://ravanayogan.github.io/assets/img/notch-island-home.webp",
+            "@id": "https://ravanayogan.github.io/projects/#jarvis",
+            "url": "https://ravanayogan.github.io/projects/#jarvis",
+            "keywords": "Python, LLM, Ollama, Gemini API, faster-whisper, RAG, SQLite, PyTorch",
             "inLanguage": "en"
           }
         },
         {
           "@type": "ListItem",
           "position": 2,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "En Diary",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Android",
+            "dateCreated": "2026-09-04",
+            "description": "A private, local-first journaling app. Write a paragraph about your day and it derives a title, summary, tags and structured events, then answers questions about your past from your own entries, with source links back to each one. Built with Expo, React Native and TypeScript, SQLite on the phone and a stateless FastAPI gateway.",
+            "author": {
+              "@id": "https://ravanayogan.github.io/#person"
+            },
+            "@id": "https://ravanayogan.github.io/projects/#en-diary",
+            "url": "https://ravanayogan.github.io/projects/#en-diary",
+            "keywords": "TypeScript, React Native, Expo, SQLite, FastAPI, Gemini API, RAG",
+            "inLanguage": "en"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "AI Email Assistant",
+            "codeRepository": "https://github.com/RavanaYogan/email-assistant-summarizer",
+            "programmingLanguage": "Python",
+            "dateCreated": "2026-07-08",
+            "description": "A multi-agent CrewAI assistant that reads unread Gmail through the Gmail API, classifies each message as important, work, personal, promotion or spam, and drafts professional replies with an LLM.",
+            "author": {
+              "@id": "https://ravanayogan.github.io/#person"
+            },
+            "@id": "https://ravanayogan.github.io/projects/#email-assistant",
+            "url": "https://ravanayogan.github.io/projects/#email-assistant",
+            "keywords": "Python, CrewAI, LLM, Gmail API",
+            "inLanguage": "en"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "Notch Island for Windows",
@@ -147,7 +184,27 @@
         },
         {
           "@type": "ListItem",
-          "position": 3,
+          "position": 5,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Notch Island for Linux",
+            "url": "https://ravanayogan.github.io/notch-island/",
+            "codeRepository": "https://github.com/RavanaYogan/notch-island",
+            "programmingLanguage": "JavaScript",
+            "dateCreated": "2026-12-02",
+            "description": "A Dynamic Island and MacBook-style notch for GNOME on Ubuntu and Fedora: live activities, media player with synced lyrics, timer, file shelf, clipboard history, control centre and live AI agent usage.",
+            "author": {
+              "@id": "https://ravanayogan.github.io/#person"
+            },
+            "@id": "https://ravanayogan.github.io/projects/#notch-island",
+            "keywords": "JavaScript, GJS, GNOME Shell",
+            "image": "https://ravanayogan.github.io/assets/img/notch-island-home.webp",
+            "inLanguage": "en"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "YOGAN-Toolz",
@@ -162,63 +219,6 @@
             "@id": "https://ravanayogan.github.io/projects/#yogan-toolz",
             "keywords": "Python, FastAPI, Next.js, TypeScript, Docker, OCR",
             "image": "https://ravanayogan.github.io/assets/img/yogan-toolz-icon.webp",
-            "inLanguage": "en"
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "item": {
-            "@type": "SoftwareApplication",
-            "name": "Jarvis voice assistant",
-            "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Windows",
-            "dateCreated": "2026-10-30",
-            "description": "A personal voice assistant for Windows built only from free tools. Press a hotkey, speak a command, and it opens apps, sets volume and brightness, manages windows, timers and phone calls, then confirms out loud. Runs offline on Qwen3 4B through Ollama with faster-whisper speech recognition, Kokoro voices, local RAG memory in SQLite and a hologram face with lip sync. A second character, Ravana, handles conversation.",
-            "author": {
-              "@id": "https://ravanayogan.github.io/#person"
-            },
-            "@id": "https://ravanayogan.github.io/projects/#jarvis",
-            "url": "https://ravanayogan.github.io/projects/#jarvis",
-            "keywords": "Python, LLM, Ollama, Gemini API, faster-whisper, RAG, SQLite, PyTorch",
-            "inLanguage": "en"
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 5,
-          "item": {
-            "@type": "SoftwareApplication",
-            "name": "En Diary",
-            "applicationCategory": "LifestyleApplication",
-            "operatingSystem": "Android",
-            "dateCreated": "2026-09-04",
-            "description": "A private, local-first journaling app. Write a paragraph about your day and it derives a title, summary, tags and structured events, then answers questions about your past from your own entries, with source links back to each one. Built with Expo, React Native and TypeScript, SQLite on the phone and a stateless FastAPI gateway.",
-            "author": {
-              "@id": "https://ravanayogan.github.io/#person"
-            },
-            "@id": "https://ravanayogan.github.io/projects/#en-diary",
-            "url": "https://ravanayogan.github.io/projects/#en-diary",
-            "keywords": "TypeScript, React Native, Expo, SQLite, FastAPI, Gemini API, RAG",
-            "inLanguage": "en"
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 6,
-          "item": {
-            "@type": "SoftwareSourceCode",
-            "name": "AI Email Assistant",
-            "codeRepository": "https://github.com/RavanaYogan/email-assistant-summarizer",
-            "programmingLanguage": "Python",
-            "dateCreated": "2026-07-08",
-            "description": "A multi-agent CrewAI assistant that reads unread Gmail through the Gmail API, classifies each message as important, work, personal, promotion or spam, and drafts professional replies with an LLM.",
-            "author": {
-              "@id": "https://ravanayogan.github.io/#person"
-            },
-            "@id": "https://ravanayogan.github.io/projects/#email-assistant",
-            "url": "https://ravanayogan.github.io/projects/#email-assistant",
-            "keywords": "Python, CrewAI, LLM, Gmail API",
             "inLanguage": "en"
           }
         },
@@ -468,32 +468,9 @@
 
   <section class="section projects" id="work" aria-labelledby="work-title">
     <div class="section-inner">
-      <h2 class="eyebrow" id="work-title">All projects · 12</h2>
+      <h2 class="eyebrow" id="work-title">Featured projects · 6</h2>
       <ol class="project-list">
-        <li id="notch-island" data-tech="javascript gjs gnome" data-img="/assets/img/notch-island-home.webp" data-color="#0b0b0d">
-          <article class="project-row">
-            <h3><a href="https://ravanayogan.github.io/notch-island/">Notch Island for Linux</a></h3>
-            <p class="meta">GNOME Shell extension<time datetime="2026-12">Dec 2026</time></p>
-            <p class="desc">A Dynamic Island and MacBook-style notch for GNOME on Ubuntu and Fedora: live activities, media player with synced lyrics, timer, file shelf, clipboard history, control centre and live AI agent usage.</p>
-            <p class="sub-links"><a href="https://ravanayogan.github.io/notch-island/">Website</a><a href="https://github.com/RavanaYogan/notch-island">Source on GitHub</a></p>
-          </article>
-        </li>
-        <li id="notch-island-windows" data-tech="csharp wpf" data-img="/assets/img/notch-island-media.webp" data-color="#1c1d20">
-          <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/notch-island-windows">Notch Island for Windows</a></h3>
-            <p class="meta">C# · WPF<time datetime="2026-12">Dec 2026</time></p>
-            <p class="desc">The Dynamic Island-style notch for Windows 10 and 11: media, notifications, clipboard history, control centre and live pills for volume, brightness and charging.</p>
-          </article>
-        </li>
-        <li id="yogan-toolz" data-tech="python fastapi nextjs typescript docker ocr" data-img="/assets/img/yogan-toolz-icon.webp" data-color="#d9dde4">
-          <article class="project-row">
-            <h3><a href="https://yogan-toolz.vercel.app">YOGAN-Toolz</a></h3>
-            <p class="meta">OCR &amp; documents<time datetime="2026-11">Nov 2026</time></p>
-            <p class="desc">41 free, self-hosted PDF, image and video tools: merge, split, compress, OCR, convert and protect PDFs, resize and upscale images, trim and convert videos. No uploads, no tracking.</p>
-            <p class="sub-links"><a href="https://yogan-toolz.vercel.app">Live app</a><a href="https://github.com/RavanaYogan/YOGAN-Toolz">Source on GitHub</a></p>
-          </article>
-        </li>
-        <li id="jarvis" data-tech="python llm ollama gemini whisper rag sqlite pytorch" data-card="Jarvis|Voice assistant" data-color="#7a0f12">
+        <li id="jarvis" data-tech="python llm ollama gemini whisper rag sqlite pytorch" data-img="/assets/img/jarvis-hologram.webp" data-color="#0a0404">
           <article class="project-row">
             <h3>Jarvis voice assistant</h3>
             <p class="meta">AI agent · Windows<time datetime="2026-10">Oct 2026</time></p>
@@ -514,51 +491,81 @@
             <h3><a href="https://github.com/RavanaYogan/email-assistant-summarizer">AI Email Assistant</a></h3>
             <p class="meta">LLM agents<time datetime="2026-07">Jul 2026</time></p>
             <p class="desc">A multi-agent CrewAI assistant that reads unread Gmail through the Gmail API, classifies each message as important, work, personal, promotion or spam, and drafts professional replies with an LLM.</p>
+            <p class="sub-links"><a href="https://github.com/RavanaYogan/email-assistant-summarizer">Source on GitHub</a></p>
           </article>
         </li>
-        <li id="yoganart" data-tech="html-css" data-card="yoganart|Art portfolio" data-color="#8a6d3b">
+        <li id="notch-island-windows" data-tech="csharp wpf" data-img="/assets/img/notch-island-media.webp" data-color="#1c1d20">
           <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/yoganart">yoganart</a></h3>
-            <p class="meta">Art portfolio site<time datetime="2024-12">Dec 2024</time></p>
-            <p class="desc">A personal website for my art: imagination and storytelling, blending tradition with modernity.</p>
+            <h3><a href="https://github.com/RavanaYogan/notch-island-windows">Notch Island for Windows</a></h3>
+            <p class="meta">C# · WPF<time datetime="2026-12">Dec 2026</time></p>
+            <p class="desc">The Dynamic Island-style notch for Windows 10 and 11: media, notifications, clipboard history, control centre and live pills for volume, brightness and charging.</p>
+            <p class="sub-links"><a href="https://github.com/RavanaYogan/notch-island-windows">Source on GitHub</a><a href="https://github.com/RavanaYogan/notch-island-windows/releases">Releases</a></p>
           </article>
         </li>
-        <li id="codsoft-ui-ux" data-tech="figma" data-img="/assets/img/codsoft-restaurant-menu.webp" data-color="#f4963f">
+        <li id="notch-island" data-tech="javascript gjs gnome" data-img="/assets/img/notch-island-home.webp" data-color="#0b0b0d">
           <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/CODSOFT_UI-UX">CodSoft UI/UX designs</a></h3>
-            <p class="meta">Figma · Prototypes<time datetime="2024-08">Aug 2024</time></p>
-            <p class="desc">Three Figma projects with clickable prototypes: a sign-up and verification flow, 6 Suvai, a Madurai restaurant menu app with a time-slot ordering chart, and an e-commerce website.</p>
+            <h3><a href="https://ravanayogan.github.io/notch-island/">Notch Island for Linux</a></h3>
+            <p class="meta">GNOME Shell extension<time datetime="2026-12">Dec 2026</time></p>
+            <p class="desc">A Dynamic Island and MacBook-style notch for GNOME on Ubuntu and Fedora: live activities, media player with synced lyrics, timer, file shelf, clipboard history, control centre and live AI agent usage.</p>
+            <p class="sub-links"><a href="https://ravanayogan.github.io/notch-island/">Website</a><a href="https://github.com/RavanaYogan/notch-island">Source on GitHub</a></p>
           </article>
         </li>
-        <li id="world-population" data-tech="python pandas numpy matplotlib seaborn jupyter" data-card="World population|Data visualisation" data-color="#264653">
+        <li id="yogan-toolz" data-tech="python fastapi nextjs typescript docker ocr" data-img="/assets/img/yogan-toolz-icon.webp" data-color="#d9dde4">
           <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_01">World population analysis</a></h3>
-            <p class="meta">Data science 01<time datetime="2024-08">Aug 2024</time></p>
-            <p class="desc">Bar charts and histograms of world population data with pandas, NumPy, Matplotlib and seaborn.</p>
-          </article>
-        </li>
-        <li id="titanic-eda" data-tech="python pandas matplotlib seaborn jupyter" data-card="Titanic EDA|Data cleaning" data-color="#2a9d8f">
-          <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_02">Titanic data cleaning &amp; EDA</a></h3>
-            <p class="meta">Data science 02<time datetime="2024-08">Aug 2024</time></p>
-            <p class="desc">Data cleaning and exploratory analysis of the Titanic dataset to find patterns in passenger survival.</p>
-          </article>
-        </li>
-        <li id="bank-decision-tree" data-tech="python pandas scikit-learn matplotlib seaborn jupyter" data-card="Decision tree|Bank marketing" data-color="#e76f51">
-          <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_03">Bank marketing decision tree</a></h3>
-            <p class="meta">Machine learning 03<time datetime="2024-08">Aug 2024</time></p>
-            <p class="desc">A scikit-learn decision tree classifier that predicts whether a customer will subscribe to a term deposit, with confusion matrix and classification report.</p>
-          </article>
-        </li>
-        <li id="twitter-sentiment" data-tech="python nltk scikit-learn pandas matplotlib jupyter" data-card="Sentiment|Twitter NLP" data-color="#1d3557">
-          <article class="project-row">
-            <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_04">Twitter sentiment analysis</a></h3>
-            <p class="meta">NLP 04<time datetime="2024-08">Aug 2024</time></p>
-            <p class="desc">Sentiment analysis of Twitter data with NLTK preprocessing, TF-IDF features and Naive Bayes, SVM and random forest classifiers.</p>
+            <h3><a href="https://yogan-toolz.vercel.app">YOGAN-Toolz</a></h3>
+            <p class="meta">OCR &amp; documents<time datetime="2026-11">Nov 2026</time></p>
+            <p class="desc">41 free, self-hosted PDF, image and video tools: merge, split, compress, OCR, convert and protect PDFs, resize and upscale images, trim and convert videos. No uploads, no tracking.</p>
+            <p class="sub-links"><a href="https://yogan-toolz.vercel.app">Live app</a><a href="https://github.com/RavanaYogan/YOGAN-Toolz">Source on GitHub</a></p>
           </article>
         </li>
       </ol>
+      <details class="other-work" id="others">
+        <summary><span class="eyebrow">Other projects · 6</span><span class="other-toggle">Read more</span></summary>
+        <ol class="project-list">
+          <li id="yoganart" data-tech="html-css" data-card="yoganart|Art portfolio" data-color="#8a6d3b">
+            <article class="project-row">
+              <h3><a href="https://github.com/RavanaYogan/yoganart">yoganart</a></h3>
+              <p class="meta">Art portfolio site<time datetime="2024-12">Dec 2024</time></p>
+              <p class="desc">A personal website for my art: imagination and storytelling, blending tradition with modernity.</p>
+            </article>
+          </li>
+          <li id="codsoft-ui-ux" data-tech="figma" data-img="/assets/img/codsoft-restaurant-menu.webp" data-color="#f4963f">
+            <article class="project-row">
+              <h3><a href="https://github.com/RavanaYogan/CODSOFT_UI-UX">CodSoft UI/UX designs</a></h3>
+              <p class="meta">Figma · Prototypes<time datetime="2024-08">Aug 2024</time></p>
+              <p class="desc">Three Figma projects with clickable prototypes: a sign-up and verification flow, 6 Suvai, a Madurai restaurant menu app with a time-slot ordering chart, and an e-commerce website.</p>
+            </article>
+          </li>
+          <li id="world-population" data-tech="python pandas numpy matplotlib seaborn jupyter" data-card="World population|Data visualisation" data-color="#264653">
+            <article class="project-row">
+              <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_01">World population analysis</a></h3>
+              <p class="meta">Data science 01<time datetime="2024-08">Aug 2024</time></p>
+              <p class="desc">Bar charts and histograms of world population data with pandas, NumPy, Matplotlib and seaborn.</p>
+            </article>
+          </li>
+          <li id="titanic-eda" data-tech="python pandas matplotlib seaborn jupyter" data-card="Titanic EDA|Data cleaning" data-color="#2a9d8f">
+            <article class="project-row">
+              <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_02">Titanic data cleaning &amp; EDA</a></h3>
+              <p class="meta">Data science 02<time datetime="2024-08">Aug 2024</time></p>
+              <p class="desc">Data cleaning and exploratory analysis of the Titanic dataset to find patterns in passenger survival.</p>
+            </article>
+          </li>
+          <li id="bank-decision-tree" data-tech="python pandas scikit-learn matplotlib seaborn jupyter" data-card="Decision tree|Bank marketing" data-color="#e76f51">
+            <article class="project-row">
+              <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_03">Bank marketing decision tree</a></h3>
+              <p class="meta">Machine learning 03<time datetime="2024-08">Aug 2024</time></p>
+              <p class="desc">A scikit-learn decision tree classifier that predicts whether a customer will subscribe to a term deposit, with confusion matrix and classification report.</p>
+            </article>
+          </li>
+          <li id="twitter-sentiment" data-tech="python nltk scikit-learn pandas matplotlib jupyter" data-card="Sentiment|Twitter NLP" data-color="#1d3557">
+            <article class="project-row">
+              <h3><a href="https://github.com/RavanaYogan/PRODIGY_DS_04">Twitter sentiment analysis</a></h3>
+              <p class="meta">NLP 04<time datetime="2024-08">Aug 2024</time></p>
+              <p class="desc">Sentiment analysis of Twitter data with NLTK preprocessing, TF-IDF features and Naive Bayes, SVM and random forest classifiers.</p>
+            </article>
+          </li>
+        </ol>
+      </details>
       <div class="more-work"><a class="btn-round" href="https://github.com/RavanaYogan" rel="me noopener" target="_blank" data-magnetic><span>All code on GitHub</span></a></div>
     </div>
   </section>

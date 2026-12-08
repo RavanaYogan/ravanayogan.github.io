@@ -59,6 +59,8 @@ html.intro .preloader {
   position: absolute; z-index: 1; display: flex; align-items: center;
   color: #fff; font-size: 42px; opacity: 0; animation: fadeIn 1.5s .4s forwards;
 }
+.preloader-fonts { position: absolute; left: 0; top: 0; font-size: 42px; white-space: nowrap; opacity: 0; pointer-events: none; }
+.preloader p { will-change: opacity; }
 .preloader p span { width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #fff; }
 @keyframes fadeIn { to { opacity: .75; } }
 
@@ -160,7 +162,7 @@ html.intro .preloader {
 .hero-copy { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .hero-copy .hero-text { pointer-events: auto; }
 html.intro .landing-inner, html.intro .hero-copy { transform: translateY(300px); }
-html.intro .hero-layer { transform: scale(1.08); }
+@media (min-width: 901px) { html.intro .hero-layer { transform: scale(1.08); } }
 .slider-wrap { position: absolute; bottom: clamp(40px, 7vh, 74px); }
 .slider { position: relative; white-space: nowrap; will-change: transform; }
 .slider p { position: relative; margin: 0; font-size: clamp(56px, 15vw, 230px); font-weight: 500; line-height: 1.1; padding-right: clamp(15px, 3vw, 50px); }
@@ -542,3 +544,28 @@ main, .creative, .contact { overflow-x: clip; }
 .logo:hover .copy { transform: scale(1.08) rotate(-4deg); }
 .logo .name { margin-left: 10px; }
 .landing { isolation: isolate; }
+
+/* Light theme only: stop browsers' automatic dark mode from recolouring the site (e.g. turning the menu icon black) */
+:root { color-scheme: only light; }
+.burger::before, .burger::after { height: 1.5px; background: #fff; }
+
+/* About me button sits on the right once the about block stacks */
+@media (max-width: 1024px) { .about-cta { align-self: flex-end; } }
+
+/* Projects page: other projects behind a Read more toggle */
+.other-work { margin-top: clamp(50px, 8vh, 90px); }
+.other-work > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  list-style: none; cursor: pointer; padding: 18px 0; border-bottom: 1px solid var(--line);
+}
+.other-work > summary::-webkit-details-marker { display: none; }
+.other-work > summary .eyebrow { margin: 0; padding: 0; border: 0; }
+.other-toggle {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 22px; border: 1px solid #999; border-radius: 3em;
+  font-size: 14px; transition: background .3s, color .3s, border-color .3s;
+}
+.other-toggle::after { content: "+"; font-size: 18px; line-height: 1; transition: transform .3s var(--ease); }
+.other-work[open] .other-toggle::after { transform: rotate(45deg); }
+.other-work > summary:hover .other-toggle, .other-work > summary:focus-visible .other-toggle { background: var(--dark); color: #fff; border-color: var(--dark); }
+.other-work .project-list { margin-top: 0; }
+.other-work .project-list > li:first-child .project-row { border-top: 0; }
