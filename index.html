@@ -18,7 +18,10 @@
 <link rel="me" href="https://linkedin.com/in/malan-amirtha-yogan">
 
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/img/hero-1920.webp" imagesrcset="/assets/img/hero-768.webp 768w, /assets/img/hero-1280.webp 1280w, /assets/img/hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 1/1)" imagesrcset="/assets/img/hero-bg-tall-720.webp 720w, /assets/img/hero-bg-tall-1080.webp 1080w, /assets/img/hero-bg-tall-1280.webp 1280w, /assets/img/hero-bg-tall-1700.webp 1700w" imagesizes="(max-aspect-ratio: 151/200) 76vh, 100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-aspect-ratio: 1001/1000)" imagesrcset="/assets/img/hero-bg-wide-1280.webp 1280w, /assets/img/hero-bg-wide-1600.webp 1600w, /assets/img/hero-bg-wide-1920.webp 1920w, /assets/img/hero-bg-wide-2560.webp 2560w, /assets/img/hero-bg-wide-3840.webp 3840w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 1/1)" imagesrcset="/assets/img/hero-fg-tall-720.webp 720w, /assets/img/hero-fg-tall-1080.webp 1080w, /assets/img/hero-fg-tall-1280.webp 1280w, /assets/img/hero-fg-tall-1700.webp 1700w" imagesizes="(max-aspect-ratio: 151/200) 76vh, 100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-aspect-ratio: 1001/1000)" imagesrcset="/assets/img/hero-fg-wide-1280.webp 1280w, /assets/img/hero-fg-wide-1600.webp 1600w, /assets/img/hero-fg-wide-1920.webp 1920w, /assets/img/hero-fg-wide-2560.webp 2560w, /assets/img/hero-fg-wide-3840.webp 3840w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="/assets/css/site.css">
 
 <meta property="og:type" content="profile">
@@ -200,7 +203,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <div class="preloader" aria-hidden="true">
-  <p><span></span><b id="preloader-word" style="font-weight:inherit">YOGAN</b></p>
+  <p><span></span><b id="preloader-word" style="font-weight:inherit">யோகன்</b></p>
   <svg><path></path></svg>
 </div>
 
@@ -247,21 +250,29 @@
 
 <main id="main">
   <section class="landing" id="top" aria-label="Introduction">
-    <img src="/assets/img/hero-1920.webp"
-         srcset="/assets/img/hero-768.webp 768w, /assets/img/hero-1280.webp 1280w, /assets/img/hero-1920.webp 1920w"
-         sizes="100vw" width="1920" height="1081" fetchpriority="high" decoding="async"
-         alt="Ravana Yogan in a motorcycle helmet and riding jacket, looking out over misty forested hills">
+    <picture class="hero-layer hero-bg">
+      <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/assets/img/hero-bg-tall-720.webp 720w, /assets/img/hero-bg-tall-1080.webp 1080w, /assets/img/hero-bg-tall-1280.webp 1280w, /assets/img/hero-bg-tall-1700.webp 1700w" sizes="(max-aspect-ratio: 151/200) 76vh, 100vw">
+      <img src="/assets/img/hero-bg-wide-1920.webp" srcset="/assets/img/hero-bg-wide-1280.webp 1280w, /assets/img/hero-bg-wide-1600.webp 1600w, /assets/img/hero-bg-wide-1920.webp 1920w, /assets/img/hero-bg-wide-2560.webp 2560w, /assets/img/hero-bg-wide-3840.webp 3840w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+           width="1920" height="1081" fetchpriority="high" decoding="async" alt="">
+    </picture>
     <div class="landing-inner">
       <div class="slider-wrap" aria-hidden="true">
         <div class="slider">
-          <p>YOGAN.DESIGNER.CREATOR.DEVELOPER.</p>
-          <p>YOGAN.DESIGNER.CREATOR.DEVELOPER.</p>
+          <p>.MALAN AMIRTHA YOGAN.DEVELOPER.</p>
+          <p>.MALAN AMIRTHA YOGAN.DEVELOPER.</p>
         </div>
       </div>
+    </div>
+    <picture class="hero-layer hero-fg">
+      <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/assets/img/hero-fg-tall-720.webp 720w, /assets/img/hero-fg-tall-1080.webp 1080w, /assets/img/hero-fg-tall-1280.webp 1280w, /assets/img/hero-fg-tall-1700.webp 1700w" sizes="(max-aspect-ratio: 151/200) 76vh, 100vw">
+      <img src="/assets/img/hero-fg-wide-1920.webp" srcset="/assets/img/hero-fg-wide-1280.webp 1280w, /assets/img/hero-fg-wide-1600.webp 1600w, /assets/img/hero-fg-wide-1920.webp 1920w, /assets/img/hero-fg-wide-2560.webp 2560w, /assets/img/hero-fg-wide-3840.webp 3840w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+           width="1920" height="1081" fetchpriority="high" decoding="async" alt="Ravana Yogan in a motorcycle helmet and riding jacket, looking out over misty forested hills">
+    </picture>
+    <div class="hero-copy">
       <div class="hero-text">
         <svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><path d="M8 8.5C8.27614 8.5 8.5 8.27614 8.5 8L8.5 3.5C8.5 3.22386 8.27614 3 8 3C7.72386 3 7.5 3.22386 7.5 3.5V7.5H3.5C3.22386 7.5 3 7.72386 3 8C3 8.27614 3.22386 8.5 3.5 8.5L8 8.5ZM0.646447 1.35355L7.64645 8.35355L8.35355 7.64645L1.35355 0.646447L0.646447 1.35355Z" fill="white"/></svg>
         <h1>
-          <span class="hero-name">Ravana Yogan</span>
+          <span class="hero-name">YOGAN</span>
           <span>AI/ML Developer</span>
           <span>Designer &amp; Creator</span>
         </h1>
@@ -349,7 +360,7 @@
   <div class="contact-body">
     <div class="contact-title">
       <div class="row">
-        <span class="logo-dot"><img src="/assets/img/yogan-320.webp" width="320" height="320" loading="lazy" decoding="async" alt=""></span>
+        <span class="logo-dot"><img class="logo-bull" src="/assets/img/logo-bull.webp" width="354" height="129" loading="lazy" decoding="async" alt=""></span>
         <h2>Let&rsquo;s work</h2>
       </div>
       <h2>together</h2>
