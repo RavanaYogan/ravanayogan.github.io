@@ -104,7 +104,7 @@
       "@id": "https://ravanayogan.github.io/projects/#projects",
       "name": "Projects by Ravana Yogan",
       "itemListOrder": "https://schema.org/ItemListOrderDescending",
-      "numberOfItems": 12,
+      "numberOfItems": 13,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -227,6 +227,25 @@
           "@type": "ListItem",
           "position": 7,
           "item": {
+            "@type": "SoftwareApplication",
+            "name": "Nyabagam",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web",
+            "dateCreated": "2026-09-15",
+            "description": "A local-first diary that answers questions about your own past. It extracts a title, summary, tags and events from each entry, answers questions from your own entries with links back, and counts spending with SQL so numbers are never invented. Entries are plain Markdown files with git as the backup. Built with Next.js, TypeScript, SQLite full-text search and Gemini.",
+            "author": {
+              "@id": "https://ravanayogan.github.io/#person"
+            },
+            "@id": "https://ravanayogan.github.io/projects/#nyabagam",
+            "url": "https://ravanayogan.github.io/projects/#nyabagam",
+            "keywords": "Next.js, React, TypeScript, SQLite, FTS5, Gemini API, RAG, Docker",
+            "inLanguage": "en"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "item": {
             "@type": "CreativeWork",
             "name": "yoganart",
             "url": "https://github.com/RavanaYogan/yoganart",
@@ -242,7 +261,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 8,
+          "position": 9,
           "item": {
             "@type": "CreativeWork",
             "name": "CodSoft UI/UX designs",
@@ -260,7 +279,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 9,
+          "position": 10,
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "World population analysis",
@@ -279,7 +298,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 10,
+          "position": 11,
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "Titanic data cleaning and EDA",
@@ -298,7 +317,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 11,
+          "position": 12,
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "Bank marketing decision tree",
@@ -317,7 +336,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 12,
+          "position": 13,
           "item": {
             "@type": "SoftwareSourceCode",
             "name": "Twitter sentiment analysis",
@@ -521,8 +540,16 @@
         </li>
       </ol>
       <details class="other-work" id="others">
-        <summary><span class="eyebrow">Other projects · 6</span><span class="other-toggle">Read more</span></summary>
+        <summary><span class="eyebrow">Other projects · 7</span><span class="other-toggle">Read more</span></summary>
         <ol class="project-list">
+          <li id="nyabagam" data-tech="typescript nextjs sqlite gemini rag docker" data-card="Nyabagam|AI diary" data-color="#5a3e2b">
+            <article class="project-row">
+              <h3>Nyabagam</h3>
+              <p class="meta">AI diary · Next.js<time datetime="2026-09">Sep 2026</time></p>
+              <p class="desc">A local-first diary that answers questions about your own past. Write a paragraph about your day and it pulls out a title, summary, tags and events; questions are answered from your own entries with links back, and spending is counted with SQL so numbers are never invented. Entries are plain Markdown files with git as the backup. Built with Next.js, TypeScript, SQLite full-text search and Gemini.</p>
+              <p class="links"><span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">SQLite</span><span class="chip">Gemini</span></p>
+            </article>
+          </li>
           <li id="yoganart" data-tech="html-css" data-card="yoganart|Art portfolio" data-color="#8a6d3b">
             <article class="project-row">
               <h3><a href="https://github.com/RavanaYogan/yoganart">yoganart</a></h3>
