@@ -156,7 +156,10 @@ html.intro .preloader {
 .hero-layer img { object-fit: cover; object-position: 38% 50%; }
 @media (max-aspect-ratio: 1/1) { .hero-layer img { object-position: 50% 50%; } }
 .hero-bg { z-index: 0; }
-.landing::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 30%, rgba(0,0,0,.15)); pointer-events: none; }
+/* Darkens only the hills layer (sits under the marquee and rider), heavier on the right behind the hero text */
+.landing::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.38) 100%), linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.22) 40%, rgba(0,0,0,.34)); }
+@media (max-aspect-ratio: 1/1) { .landing::after { background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.25) 40%, rgba(0,0,0,.4)); } }
 .landing-inner { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hero-fg { z-index: 3; }
 .hero-copy { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
