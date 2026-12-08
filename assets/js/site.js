@@ -36,7 +36,20 @@
     var targetPath = 'M0 0 L' + w + ' 0 L' + w + ' ' + h + ' Q' + (w / 2) + ' ' + h + ' 0 ' + h + ' L0 0';
     path.setAttribute('d', initialPath);
     gsap.set(landingInner, { y: 300 });
-    gsap.set(heroLayers, { scale: 1.08 });
+    // Zooming the two full-screen photo layers is costly on phones: desktop only
+    var zoomLayers = window.matchMedia('(min-width: 901px)').matches ? heroLayers : [];
+    if (zoomLayers.length) gsap.set(zoomLayers, { scale: 1.08 });
+
+    // Lay out every word once, invisibly, so each script's font is loaded before its turn (no stall mid-sequence)
+    var fontWarm = document.createElement('span');
+    fontWarm.className = 'preloader-fonts';
+    fontWarm.textContent = words.join(' ');
+    pre.appendChild(fontWarm);
+
+    // Decode the hero photos during the intro so the curtain never waits on them
+    var decoded = Promise.all($$('.hero-layer img').map(function (img) {
+      return img.decode ? img.decode().catch(function () {}) : null;
+    }));
 
     var i = 0;
     var cycle = function () {
@@ -45,7 +58,10 @@
     };
     cycle();
 
-    setTimeout(function () {
+    var opened = false;
+    var open = function () {
+      if (opened) return;
+      opened = true;
       html.classList.remove('locked');
       window.scrollTo(0, 0);
       gsap.to(path, { attr: { d: targetPath }, duration: 1.6, ease: 'power3.inOut', delay: 0.3 });
@@ -58,7 +74,12 @@
         }
       });
       gsap.to(landingInner, { y: 0, duration: 1.1, ease: 'power2.out', delay: 0.8 });
-      gsap.to(heroLayers, { scale: 1, duration: 2.2, ease: 'power3.out', delay: 0.6 });
+      if (zoomLayers.length) gsap.to(zoomLayers, { scale: 1, duration: 2.2, ease: 'power3.out', delay: 0.6 });
+    };
+    // Open after the word sequence, once the photos are decoded (never more than 1.5s late)
+    setTimeout(function () {
+      decoded.then(function () { requestAnimationFrame(open); });
+      setTimeout(open, 1500);
     }, total);
   })();
 
@@ -78,6 +99,7 @@
       });
     }
     var tick = function () {
+      if (html.classList.contains('intro')) { requestAnimationFrame(tick); return; }  // idle behind the preloader
       if (xPercent < -100) xPercent = 0;
       else if (xPercent > 0) xPercent = -100;
       velocity *= 0.92;
@@ -239,8 +261,9 @@
       [gsap.quickTo(viewLabel, 'left', { duration: 0.45, ease: 'power3' }), gsap.quickTo(viewLabel, 'top', { duration: 0.45, ease: 'power3' })]
     ];
     var moveAll = function (x, y) { move.forEach(function (pair) { pair[0](x); pair[1](y); }); };
-    var list = $('.project-list');
-    list.addEventListener('mousemove', function (e) { moveAll(e.clientX, e.clientY); });
+    $$('.project-list').forEach(function (list) {
+      list.addEventListener('mousemove', function (e) { moveAll(e.clientX, e.clientY); });
+    });
     projectItems.forEach(function (li, index) {
       li.addEventListener('mouseenter', function (e) {
         moveAll(e.clientX, e.clientY);
@@ -251,6 +274,17 @@
       li.addEventListener('mouseleave', function () { document.body.classList.remove('modal-active'); });
     });
   })();
+
+  /* ---------- Other projects (Read more) ---------- */
+  var others = $('.other-work');
+  var openOthersFor = function (el) { if (others && el && others.contains(el)) others.open = true; };
+  if (others) {
+    var label = $('.other-toggle', others);
+    others.addEventListener('toggle', function () { label.textContent = others.open ? 'Show less' : 'Read more'; });
+    var openFromHash = function () { if (location.hash.length > 1) openOthersFor(document.getElementById(location.hash.slice(1))); };
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
+  }
 
   /* ---------- Tech stack filter ---------- */
   (function stack() {
@@ -283,6 +317,7 @@
         var key = btn.dataset.tech;
         var label = btn.firstChild.textContent.trim();
         var matches = projectItems.filter(function (li) { return techOf(li).indexOf(key) !== -1; });
+        matches.forEach(openOthersFor);
         projectItems.forEach(function (li) { li.classList.add(matches.indexOf(li) === -1 ? 'is-dim' : 'is-match'); });
         if (!matches.length) {
           projectItems.forEach(function (li) { li.classList.remove('is-dim', 'is-match'); });
