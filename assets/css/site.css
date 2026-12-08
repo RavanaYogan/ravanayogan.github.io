@@ -533,3 +533,12 @@ main, .creative, .contact { overflow-x: clip; }
 }
 /* Footer logo: black bull wordmark on a white circle */
 .contact-title .logo-dot img.logo-bull { width: 100%; height: 100%; object-fit: contain; padding: 0 7%; }
+/* Header mark: bull wordmark drawn in the header's text colour */
+.logo { align-items: center; }
+.logo .copy {
+  display: inline-block; width: 3.8em; height: 1.4em; font-size: inherit; color: inherit; overflow: hidden; text-indent: -999px;
+  background: currentColor; -webkit-mask: url(/assets/img/logo-bull.webp) center / contain no-repeat; mask: url(/assets/img/logo-bull.webp) center / contain no-repeat;
+}
+.logo:hover .copy { transform: scale(1.08) rotate(-4deg); }
+.logo .name { margin-left: 10px; }
+.landing { isolation: isolate; }
