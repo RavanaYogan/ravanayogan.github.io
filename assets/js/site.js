@@ -17,14 +17,16 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
   /* ---------- Preloader ---------- */
-  var landingInner = $('.landing-inner');
+  var landingInner = $$('.landing-inner, .hero-copy');
+  var heroLayers = $$('.hero-layer');
   (function preloader() {
     var pre = $('.preloader');
     if (!html.classList.contains('intro') || !pre) {
       html.classList.remove('intro', 'locked');
       return;
     }
-    var words = ['YOGAN', 'ಯೋಗನ್', 'యోగన్', 'യോഗൻ', 'যোগান', 'યોગન', 'ਯੋਗਨ', 'یوگن', 'ཡོ་གན།', 'योगन', 'யோகன்'];
+    // Tamil, Malayalam, Kannada, Hindi, Telugu, Marathi, English, Arabic, Russian, Punjabi, Japanese
+    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'योगन', 'YOGAN', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン'];
     var wordEl = $('#preloader-word');
     var path = $('path', pre);
     var w = window.innerWidth, h = window.innerHeight;
@@ -32,11 +34,12 @@
     var targetPath = 'M0 0 L' + w + ' 0 L' + w + ' ' + h + ' Q' + (w / 2) + ' ' + h + ' 0 ' + h + ' L0 0';
     path.setAttribute('d', initialPath);
     gsap.set(landingInner, { y: 300 });
+    gsap.set(heroLayers, { scale: 1.08 });
 
     var i = 0;
     var cycle = function () {
       if (i >= words.length - 1) return;
-      setTimeout(function () { i++; wordEl.textContent = words[i]; cycle(); }, i === 0 ? 1000 : 160);
+      setTimeout(function () { i++; wordEl.textContent = words[i]; cycle(); }, i === 0 ? 700 : 130);
     };
     cycle();
 
@@ -53,6 +56,7 @@
         }
       });
       gsap.to(landingInner, { y: 0, duration: 0.6, ease: 'power2.out', delay: 0.5 });
+      gsap.to(heroLayers, { scale: 1, duration: 1.6, ease: 'power3.out', delay: 0.4 });
     }, 2000);
   })();
 
@@ -326,13 +330,16 @@
   })();
 
   /* ---------- Creative rows + contact parallax ---------- */
-  if (ScrollTrigger && !reduceMotion && window.matchMedia('(min-width: 901px)').matches) {
-    if ($('.creative')) $$('.slide-row').forEach(function (row) {
+  if (ScrollTrigger && !reduceMotion) {
+    var desktop = window.matchMedia('(min-width: 901px)').matches;
+    if (desktop && $('.creative')) $$('.slide-row').forEach(function (row) {
       var dir = Number(row.dataset.dir) || 1;
       gsap.fromTo(row, { x: 0 }, { x: 150 * dir, ease: 'none', scrollTrigger: { trigger: '.creative', start: 'top bottom', end: 'bottom top', scrub: true } });
     });
-    if ($('.circle-wrap')) gsap.fromTo('.circle-wrap', { height: 50 }, { height: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom bottom', scrub: true } });
-    gsap.fromTo('.contact', { y: -300 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+    // The white curve shrinks while the footer slides up from under it (phones get a shorter travel)
+    var contactEnd = desktop ? 'bottom bottom' : 'top 15%';
+    if ($('.circle-wrap')) gsap.fromTo('.circle-wrap', { height: 50 }, { height: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: contactEnd, scrub: true } });
+    if ($('.contact')) gsap.fromTo('.contact', { y: desktop ? -300 : -120 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: contactEnd, scrub: true } });
   }
 
   /* ---------- Local time (Bangalore) ---------- */
