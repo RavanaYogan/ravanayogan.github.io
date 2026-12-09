@@ -135,7 +135,7 @@
     }
   })();
 
-  // Hero fog: light grey mist drifting slowly behind the rider, thinning around the pointer
+  // Hero fog: thin mist drifting on a slow wind behind the rider; the pointer leaves a fading trail that clears it
   (function heroMist() {
     var landing = $('.landing');
     var bg = landing && $('.hero-bg', landing);
@@ -147,20 +147,28 @@
     if (!ctx) return;
     canvas.className = 'hero-mist';
     canvas.setAttribute('aria-hidden', 'true');
+    // Under the fog, a de-fogged copy of the hills shows through wherever the pointer trail passes
+    var clearCanvas = document.createElement('canvas');
+    var clearCtx = clearCanvas.getContext('2d');
+    clearCanvas.className = 'hero-mist hero-clear';
+    clearCanvas.setAttribute('aria-hidden', 'true');
     landing.insertBefore(canvas, bg.nextSibling);
+    landing.insertBefore(clearCanvas, canvas);
 
-    // Three fog banks of different sizes and speeds: where they overlap keeps changing, so the fog rolls instead of sliding.
-    // drift and rise in CSS px per second, scale = tile height / hero height, depth = pointer parallax in px, scroll = scroll parallax
+    // Three fog banks of different sizes and speeds; each sways on its own slow gust so the fog rolls instead of sliding.
+    // drift and rise in CSS px per second, sway in px, scale = tile height / hero height, depth = pointer parallax in px
     var layers = [
-      { scale: 1.45, drift: 5, rise: 0, alpha: 0.68, y: 0.05, depth: 8, scroll: 0.04, phase: 0 },
-      { scale: 0.95, drift: 9, rise: -1.2, alpha: 0.5, y: 0.4, depth: 16, scroll: 0.08, phase: 2.1 },
-      { scale: 0.62, drift: 14, rise: 0.6, alpha: 0.3, y: 0.7, depth: 26, scroll: 0.14, phase: 4.2 }
+      { scale: 1.5, drift: 4, rise: 0, sway: 60, alpha: 0.4, y: 0.05, depth: 8, scroll: 0.04, phase: 0 },
+      { scale: 1, drift: 7, rise: -0.8, sway: 90, alpha: 0.3, y: 0.4, depth: 16, scroll: 0.08, phase: 2.1 },
+      { scale: 0.65, drift: 11, rise: 0.5, sway: 120, alpha: 0.18, y: 0.7, depth: 26, scroll: 0.14, phase: 4.2 }
     ];
-    var tile = null, tileAspect = 2, mask = null;
+    var tile = null, tileAspect = 2, mask = null, clearImg = null;
     var W = 1, H = 1, res = 0.5, heroTop = 0, heroW = 1, heroH = 1;
-    var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, strength: 0, target: 0 };
+    var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, inside: false };
+    var trail = [];
     var running = false, visible = true, last = 0, sinceDraw = 1;
     var time = Math.random() * 600;
+    var TRAIL_LIFE = 2.2;
 
     // The texture ships as a 13 KB greyscale WebP; its brightness becomes the fog's opacity here, once
     var tint = function (img) {
@@ -185,13 +193,34 @@
       heroW = Math.max(rect.width, 1);
       heroH = Math.max(rect.height, 1);
       res = Math.min(0.5, 960 / heroW);
-      W = canvas.width = Math.max(1, Math.round(heroW * res));
-      H = canvas.height = Math.max(1, Math.round(heroH * res));
+      W = canvas.width = clearCanvas.width = Math.max(1, Math.round(heroW * res));
+      H = canvas.height = clearCanvas.height = Math.max(1, Math.round(heroH * res));
       mask = ctx.createLinearGradient(0, 0, 0, H);
       mask.addColorStop(0, 'rgba(0,0,0,.25)');
       mask.addColorStop(0.3, 'rgba(0,0,0,.75)');
       mask.addColorStop(0.55, '#000');
       mask.addColorStop(1, '#000');
+    };
+
+    // Same crop as the photo: object-fit cover with object-position 38% 50% (CSS), so the clear copy lines up
+    var drawClearPhoto = function () {
+      var scale = Math.max(W / clearImg.naturalWidth, H / clearImg.naturalHeight);
+      var dw = clearImg.naturalWidth * scale, dh = clearImg.naturalHeight * scale;
+      clearCtx.drawImage(clearImg, (W - dw) * 0.38, (H - dh) * 0.5, dw, dh);
+    };
+
+    var paintTrail = function (target, strength) {
+      var r = Math.max(W, H) * 0.16;
+      trail.forEach(function (dot) {
+        var life = dot.life / TRAIL_LIFE;
+        var radius = r * (1.35 - 0.35 * life);
+        var x = dot.x * W, y = dot.y * H;
+        var g = target.createRadialGradient(x, y, 0, x, y, radius);
+        g.addColorStop(0, 'rgba(0,0,0,' + (strength * life * life) + ')');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        target.fillStyle = g;
+        target.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      });
     };
 
     var draw = function () {
@@ -200,11 +229,12 @@
       ctx.clearRect(0, 0, W, H);
       layers.forEach(function (layer) {
         var th = H * layer.scale, tw = th * tileAspect;
-        var ox = ((time * layer.drift + px * layer.depth) * res) % tw;
-        var oy = ((layer.y * heroH + time * layer.rise - scrollY * layer.scroll + py * layer.depth * 0.5) * res) % th;
+        var gust = Math.sin(time * 0.045 + layer.phase) + 0.5 * Math.sin(time * 0.11 + layer.phase * 1.7);
+        var ox = ((time * layer.drift + gust * layer.sway + px * layer.depth) * res) % tw;
+        var oy = ((layer.y * heroH + time * layer.rise + Math.sin(time * 0.07 + layer.phase) * 14 - scrollY * layer.scroll + py * layer.depth * 0.5) * res) % th;
         if (ox < 0) ox += tw;
         if (oy < 0) oy += th;
-        ctx.globalAlpha = layer.alpha * (0.8 + 0.2 * Math.sin(time * 0.12 + layer.phase));
+        ctx.globalAlpha = layer.alpha * (0.78 + 0.22 * Math.sin(time * 0.09 + layer.phase));
         for (var x = ox - tw; x < W; x += tw) {
           for (var y = oy - th; y < H; y += th) ctx.drawImage(tile, x, y, tw, th);
         }
@@ -213,16 +243,23 @@
       ctx.globalCompositeOperation = 'destination-in';
       ctx.fillStyle = mask;
       ctx.fillRect(0, 0, W, H);
-      if (pointer.strength > 0.01) {
-        var cx = pointer.x * W, cy = pointer.y * H, r = Math.max(W, H) * 0.2;
-        var hole = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        hole.addColorStop(0, 'rgba(0,0,0,' + (0.6 * pointer.strength) + ')');
-        hole.addColorStop(1, 'rgba(0,0,0,0)');
+      if (trail.length) {
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = hole;
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        paintTrail(ctx, 0.8);
       }
       ctx.globalCompositeOperation = 'source-over';
+
+      clearCtx.clearRect(0, 0, W, H);
+      if (trail.length && clearImg) {
+        paintTrail(clearCtx, 0.55);
+        clearCtx.globalCompositeOperation = 'source-in';
+        drawClearPhoto();
+        // Cloud near the top has no hills behind it to reveal, so the clearing fades out towards the sky
+        clearCtx.globalCompositeOperation = 'destination-in';
+        clearCtx.fillStyle = mask;
+        clearCtx.fillRect(0, 0, W, H);
+        clearCtx.globalCompositeOperation = 'source-over';
+      }
     };
 
     var frame = function (now) {
@@ -230,13 +267,22 @@
       var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
       time += dt;
-      var ease = 1 - Math.pow(0.002, dt);
+      var ease = 1 - Math.pow(0.004, dt);
+      var moved = Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y);
       pointer.x += (pointer.tx - pointer.x) * ease;
       pointer.y += (pointer.ty - pointer.y) * ease;
-      pointer.strength += (pointer.target - pointer.strength) * ease * 0.5;
+      trail.forEach(function (dot) { dot.life -= dt; });
+      trail = trail.filter(function (dot) { return dot.life > 0; });
+      var newest = trail[trail.length - 1];
+      if (pointer.inside && (!newest || Math.abs(newest.x - pointer.x) + Math.abs(newest.y - pointer.y) > 0.012 || moved > 0.002)) {
+        trail.push({ x: pointer.x, y: pointer.y, life: TRAIL_LIFE });
+        if (trail.length > 40) trail.shift();
+      } else if (pointer.inside && newest) {
+        newest.life = Math.max(newest.life, TRAIL_LIFE * 0.85);
+      }
       sinceDraw += dt;
-      // The drift is slow, so 30 fps is plenty unless the pointer is shaping the fog
-      if (sinceDraw >= 1 / 31 || pointer.strength > 0.01) { draw(); sinceDraw = 0; }
+      // The drift is slow, so 30 fps is plenty unless the pointer trail is fading
+      if (sinceDraw >= 1 / 31 || trail.length) { draw(); sinceDraw = 0; }
       requestAnimationFrame(frame);
     };
     var shown = false;
@@ -260,9 +306,9 @@
         var y = (e.clientY + window.pageYOffset - heroTop) / heroH;
         pointer.tx = e.clientX / heroW;
         pointer.ty = y;
-        pointer.target = y >= 0 && y <= 1 ? 1 : 0;
+        pointer.inside = y >= 0 && y <= 1;
       }, { passive: true });
-      document.addEventListener('mouseleave', function () { pointer.target = 0; });
+      document.addEventListener('mouseleave', function () { pointer.inside = false; });
     }
 
     var resizeTimer = 0;
@@ -278,6 +324,7 @@
       size();
       draw();
       canvas.classList.add('is-on');
+      clearCanvas.classList.add('is-on');
       play();
     };
     if (!introEnded) document.addEventListener('intro:end', show);
@@ -292,6 +339,13 @@
         tileAspect = tile.width / tile.height;
         show();
       }).catch(function () {});  // no texture, no fog: the photo already shows mist
+      // The clear copy only matches the wide photo, so portrait-shaped desktops keep the fog trail alone
+      if (window.matchMedia('(min-aspect-ratio: 1001/1000)').matches) {
+        var clear = new Image();
+        clear.decoding = 'async';
+        clear.src = '/assets/img/hero-clear-1280.webp';
+        (clear.decode ? clear.decode() : Promise.resolve()).then(function () { clearImg = clear; }).catch(function () {});  // no clear copy: the trail still thins the fog
+      }
     };
     if (document.readyState === 'complete') start();
     else window.addEventListener('load', start);
@@ -842,6 +896,19 @@
   })();
 
   /* ---------- Creative rows + contact parallax ---------- */
+  // Each row's cards are doubled into one track so the CSS loop wraps seamlessly; the copies stay out of the tab order
+  $$('.creative .slide-row').forEach(function (row) {
+    var track = document.createElement('div');
+    track.className = 'slide-track';
+    while (row.firstChild) track.appendChild(row.firstChild);
+    row.appendChild(track);
+    Array.prototype.slice.call(track.children).forEach(function (card) {
+      var copy = card.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      $$('a', copy).forEach(function (link) { link.tabIndex = -1; });
+      track.appendChild(copy);
+    });
+  });
   if (ScrollTrigger && !reduceMotion) {
     var desktop = window.matchMedia('(min-width: 901px)').matches;
     if ($('.creative')) $$('.slide-row').forEach(function (row) {

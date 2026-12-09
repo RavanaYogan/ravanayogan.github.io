@@ -160,6 +160,8 @@ html.intro .preloader {
 /* Three layers: misty hills (bg), marquee, rider cut-out (fg). Both images share size and crop so the rider lines up exactly. */
 .hero-layer, .hero-layer img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-layer img { object-fit: cover; object-position: 38% 50%; }
+/* Forest grade: deeper greens and a touch of warmth, on both layers so the rider still matches the hills */
+.hero-layer img, .hero-clear { filter: sepia(.12) saturate(1.28) hue-rotate(-6deg) contrast(1.06) brightness(.94); }
 @media (max-aspect-ratio: 1/1) { .hero-layer img { object-position: 50% 50%; } }
 .hero-bg { z-index: 0; }
 /* Darkens only the hills layer (sits under the marquee and rider), heavier on the right behind the hero text */
@@ -272,7 +274,9 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .project-row h3 a { text-decoration: none; }
 .project-row h3 a::after { content: ""; position: absolute; inset: 0; }
 .project-row .sub-links { position: relative; z-index: 1; display: flex; gap: 14px; grid-column: 1 / -1; font-size: 14px; }
-.project-row .sub-links a { text-underline-offset: 3px; }
+.project-row .sub-links a { text-underline-offset: 3px; transition: color .2s; }
+.page-projects .project-row .sub-links a:hover, .page-projects .project-row .sub-links a:focus-visible { color: var(--red); }
+.page-projects .project-row:has(.sub-links a:hover) { opacity: 1; }
 
 .modal-container {
   position: fixed; top: 50%; left: 50%; z-index: 3; width: 280px; height: 240px; overflow: hidden;
@@ -404,8 +408,15 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* ---------- Creative (sliding images) ---------- */
 .creative { margin-top: clamp(120px, 20vh, 240px); position: relative; z-index: 1; background: #fff; }
 .creative .section { margin-bottom: clamp(40px, 7vh, 80px); }
-.slide-row { display: flex; gap: 3vw; width: 120vw; position: relative; left: -10vw; margin-bottom: 3vw; }
-.slide-card { flex: 0 0 auto; width: 25%; height: 20vw; min-height: 160px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
+.slide-row { display: flex; width: 120vw; position: relative; left: -10vw; margin-bottom: 3vw; }
+/* Moving gallery: site.js doubles each row's cards into a track that loops, rows in opposite directions, paused on hover */
+.slide-track { display: flex; width: max-content; animation: slide-loop 70s linear infinite; }
+.slide-row[data-dir="-1"] .slide-track { animation-direction: reverse; }
+.slide-row:hover .slide-track { animation-play-state: paused; }
+@keyframes slide-loop { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .slide-track { animation: none; } }
+.slide-card { flex: 0 0 auto; width: 30vw; height: 20vw; min-height: 160px; margin-right: 3vw; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
+.slide-card a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
 .slide-card img { width: 80%; height: 80%; object-fit: cover; border-radius: 4px; }
 .slide-card figcaption { position: absolute; }
 .circle-wrap { position: relative; height: 50px; margin-top: clamp(80px, 12vh, 140px); }
@@ -469,7 +480,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
   .modal-container, .view-cursor, .view-label { display: none; }
   .project-row { grid-template-columns: 1fr; }
   .project-row .meta { text-align: left; }
-  .slide-card { width: 40%; height: 32vw; }
+  .slide-card { width: 48vw; height: 32vw; }
 }
 @media (max-width: 640px) {
   .header { font-size: 14px; }
@@ -535,8 +546,8 @@ main, .creative, .contact { overflow-x: clip; }
   .circle-wrap { margin-top: 60px; }
   .circle-wrap .circle { left: -20%; width: 140%; height: 640%; box-shadow: 0 40px 40px rgba(0,0,0,.6); }
   .creative { padding-bottom: 60px; }
-  .slide-row { width: 140vw; left: -20vw; gap: 12px; margin-bottom: 12px; }
-  .slide-card { width: 46%; height: 34vw; min-height: 0; }
+  .slide-row { width: 140vw; left: -20vw; margin-bottom: 12px; }
+  .slide-card { width: 64vw; height: 34vw; min-height: 0; margin-right: 12px; }
   .contact-body { padding-top: 90px; }
   .contact-info { margin-top: 70px; }
   .contact-cta { margin-top: 30px; }
