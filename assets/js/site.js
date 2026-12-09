@@ -616,7 +616,7 @@
     svg.setAttribute('class', 'stack-branches');
     svg.setAttribute('aria-hidden', 'true');
     grid.insertBefore(svg, grid.firstChild);
-    var openGroup = null, closeTimer = 0;
+    var openGroup = null, closeTimer = 0, openedAt = 0, openedBy = '';
     // Every branch leaves in the topic's gem colour and arrives in its own, which its technology chip takes on
     var TONES = ['#8b5cf6', '#2f7cf6', '#06b6d4', '#16a34a', '#eab308', '#f08c00', '#e23636', '#ec4899'];
 
@@ -774,9 +774,10 @@
       });
     };
 
-    var open = function (group) {
+    var open = function (group, by) {
       clearTimeout(closeTimer);
       if (group === openGroup) return;
+      openedBy = by || '';
       if (openGroup) {
         openGroup.classList.remove('is-open');
         $('.stack-topic', openGroup).setAttribute('aria-expanded', 'false');
@@ -784,6 +785,7 @@
       openGroup = group;
       grid.classList.toggle('has-open', !!group);
       if (group) {
+        openedAt = performance.now();
         group.classList.add('is-open');
         $('.stack-topic', group).setAttribute('aria-expanded', 'true');
       }
@@ -792,15 +794,31 @@
 
     groups.forEach(function (group) {
       var topic = $('.stack-topic', group);
-      topic.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(group); });
-      topic.addEventListener('click', function () { open(group); });
-      group.addEventListener('focusin', function () { open(group); });
+      topic.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(group, 'hover'); });
+      // A topic opened by hover or focus a moment ago is not "already open": that click should not fold it straight back
+      var settled = function () { return openGroup === group && performance.now() - openedAt > 350; };
+      var openOnPress = false;
+      topic.addEventListener('pointerdown', function () { openOnPress = settled(); });
+      topic.addEventListener('click', function (e) {
+        var wasOpen = e.detail === 0 ? settled() : openOnPress;
+        if (!wasOpen) {
+          if (openGroup === group) openedBy = 'click';
+          return open(group, 'click');
+        }
+        // A click on a stack the mouse opened by hovering pins it open; the next click folds it
+        if (openedBy === 'hover' && e.detail !== 0) { openedBy = 'click'; return; }
+        // Folding the stack also drops its picked technology, so no hidden filter stays on
+        var picked = $('.tech[aria-pressed="true"]', group);
+        if (picked) picked.click();
+        open(null);
+      });
+      group.addEventListener('focusin', function () { open(group, 'focus'); });
     });
-    // Leaving the stage folds the stack away, unless one of its technologies is picked and highlighting projects
+    // Leaving the stage folds the stack away, unless it was opened with a click or one of its technologies is picked
     grid.addEventListener('pointerleave', function (e) {
       if (e.pointerType !== 'mouse') return;
       closeTimer = setTimeout(function () {
-        if (openGroup && !$('.tech[aria-pressed="true"]', openGroup)) open(null);
+        if (openGroup && openedBy !== 'click' && !$('.tech[aria-pressed="true"]', openGroup)) open(null);
       }, 500);
     });
     grid.addEventListener('pointerenter', function () { clearTimeout(closeTimer); });
