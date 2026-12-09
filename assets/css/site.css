@@ -477,6 +477,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .slide-track { display: flex; width: max-content; animation: slide-loop 70s linear infinite; }
 .slide-row[data-dir="-1"] .slide-track { animation-direction: reverse; }
 .slide-row:hover .slide-track { animation-play-state: paused; }
+.nowrap { white-space: nowrap; }
 @keyframes slide-loop { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .slide-track { animation: none; } }
 .slide-card { flex: 0 0 auto; width: 30vw; height: 20vw; min-height: 160px; margin-right: 3vw; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
