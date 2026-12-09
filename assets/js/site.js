@@ -19,10 +19,18 @@
   /* ---------- Preloader ---------- */
   var landingInner = $$('.landing-inner, .hero-copy');
   var heroLayers = $$('.hero-layer');
+  // Hero effects that would compete with the curtain lift wait for this, sent once every intro tween has finished
+  var introEnded = false;
+  var endIntro = function () {
+    if (introEnded) return;
+    introEnded = true;
+    document.dispatchEvent(new Event('intro:end'));
+  };
   (function preloader() {
     var pre = $('.preloader');
     if (!html.classList.contains('intro') || !pre) {
       html.classList.remove('intro', 'locked');
+      introEnded = true;
       return;
     }
     // Tamil, Malayalam, Kannada, Hindi, Telugu, Bengali, Gujarati, Odia, English, Arabic, Russian, Punjabi, Japanese
@@ -73,8 +81,8 @@
           try { sessionStorage.setItem('introPlayed', '1'); } catch (e) {}
         }
       });
-      gsap.to(landingInner, { y: 0, duration: 1.1, ease: 'power2.out', delay: 0.8 });
-      if (zoomLayers.length) gsap.to(zoomLayers, { scale: 1, duration: 2.2, ease: 'power3.out', delay: 0.6 });
+      gsap.to(landingInner, { y: 0, duration: 1.1, ease: 'power2.out', delay: 0.8, onComplete: zoomLayers.length ? null : endIntro });
+      if (zoomLayers.length) gsap.to(zoomLayers, { scale: 1, duration: 2.2, ease: 'power3.out', delay: 0.6, onComplete: endIntro });
     };
     // Open after the word sequence, once the photos are decoded (never more than 1.5s late)
     setTimeout(function () {
@@ -224,8 +232,9 @@
       if (sinceDraw >= 1 / 31 || pointer.strength > 0.01) { draw(); sinceDraw = 0; }
       requestAnimationFrame(frame);
     };
+    var shown = false;
     var play = function () {
-      if (running || !tile || reduceMotion || !visible) return;
+      if (running || !shown || reduceMotion || !visible) return;
       running = true;
       last = 0;
       requestAnimationFrame(frame);
@@ -252,8 +261,19 @@
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { if (tile) { size(); draw(); } }, 150);
+      resizeTimer = setTimeout(function () { if (shown) { size(); draw(); } }, 150);
     });
+
+    // The texture is prepared while the preloader runs, but the fog only rolls in once the curtain has fully lifted
+    var show = function () {
+      if (shown || !tile || !introEnded) return;
+      shown = true;
+      size();
+      draw();
+      canvas.classList.add('is-on');
+      play();
+    };
+    if (!introEnded) document.addEventListener('intro:end', show);
 
     var start = function () {
       var img = new Image();
@@ -263,10 +283,7 @@
       ready.then(function () {
         tile = tint(img);
         tileAspect = tile.width / tile.height;
-        size();
-        draw();
-        canvas.classList.add('is-on');
-        play();
+        show();
       }).catch(function () {});  // no texture, no fog: the photo already shows mist
     };
     if (document.readyState === 'complete') start();
