@@ -472,6 +472,12 @@
         document.body.classList.add('modal-active');
       });
       li.addEventListener('mouseleave', function () { document.body.classList.remove('modal-active'); });
+      // The preview follows the cursor, so it hides over the Website / Source links to keep them visible and clickable
+      var subLinks = $('.sub-links', li);
+      if (subLinks) {
+        subLinks.addEventListener('mouseenter', function () { document.body.classList.remove('modal-active'); });
+        subLinks.addEventListener('mouseleave', function () { if (li.matches(':hover')) document.body.classList.add('modal-active'); });
+      }
     });
   })();
 
