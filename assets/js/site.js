@@ -31,8 +31,8 @@
       introEnded = true;
       return;
     }
-    // Tamil, Malayalam, Kannada, Hindi, Telugu, Bengali, Gujarati, Odia, English, Arabic, Russian, Punjabi, Japanese
-    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'যোগান', 'યોગન', 'ଯୋଗନ', 'YOGAN', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン'];
+    // Tamil, Malayalam, Kannada, Hindi, Telugu, Bengali, Gujarati, Odia, Arabic, Russian, Punjabi, Japanese, ending on English
+    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'যোগান', 'યોગન', 'ଯୋଗନ', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン', 'YOGAN'];
     var FIRST = 1100, STEP = 330, HOLD = 500;
     var total = FIRST + STEP * (words.length - 1) + HOLD;
     var wordEl = $('#preloader-word');
@@ -162,7 +162,7 @@
       { scale: 1, drift: 7, rise: -0.8, sway: 90, alpha: 0.3, y: 0.4, depth: 16, scroll: 0.08, phase: 2.1 },
       { scale: 0.65, drift: 11, rise: 0.5, sway: 120, alpha: 0.18, y: 0.7, depth: 26, scroll: 0.14, phase: 4.2 }
     ];
-    var tile = null, tileAspect = 2, mask = null, clearImg = null;
+    var tile = null, tileAspect = 2, mask = null, clearImg = null, clearGraded = null;
     var W = 1, H = 1, res = 0.5, heroTop = 0, heroW = 1, heroH = 1;
     var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, inside: false };
     var trail = [];
@@ -202,24 +202,54 @@
       mask.addColorStop(1, '#000');
     };
 
-    // Same crop as the photo: object-fit cover with object-position 38% 50% (CSS), so the clear copy lines up
-    var drawClearPhoto = function () {
+    // Same crop as the photo (object-fit cover, object-position 38% 50%) and the same forest grade as site.css, cached once per size
+    var gradeClearPhoto = function () {
+      if (!clearImg) return;
+      clearGraded = document.createElement('canvas');
+      clearGraded.width = W;
+      clearGraded.height = H;
+      var gx = clearGraded.getContext('2d');
+      gx.filter = 'sepia(.12) saturate(1.28) hue-rotate(-6deg) contrast(1.06) brightness(.94)';
       var scale = Math.max(W / clearImg.naturalWidth, H / clearImg.naturalHeight);
       var dw = clearImg.naturalWidth * scale, dh = clearImg.naturalHeight * scale;
-      clearCtx.drawImage(clearImg, (W - dw) * 0.38, (H - dh) * 0.5, dw, dh);
+      gx.drawImage(clearImg, (W - dw) * 0.38, (H - dh) * 0.5, dw, dh);
+    };
+
+    // Each trail point is a few small stretched wisps along the stroke, not one round hole
+    var makeWisps = function (angle) {
+      var wisps = [];
+      for (var i = 0; i < 3; i++) {
+        wisps.push({
+          along: (Math.random() - 0.5) * 1.4, across: (Math.random() - 0.5) * 0.9,
+          stretch: 1.5 + Math.random() * 1.1, thin: 0.45 + Math.random() * 0.35,
+          rot: angle + (Math.random() - 0.5) * 0.7, size: 0.7 + Math.random() * 0.5
+        });
+      }
+      return wisps;
     };
 
     var paintTrail = function (target, strength) {
-      var r = Math.max(W, H) * 0.16;
+      var r = Math.max(W, H) * 0.028;
       trail.forEach(function (dot) {
         var life = dot.life / TRAIL_LIFE;
-        var radius = r * (1.35 - 0.35 * life);
-        var x = dot.x * W, y = dot.y * H;
-        var g = target.createRadialGradient(x, y, 0, x, y, radius);
-        g.addColorStop(0, 'rgba(0,0,0,' + (strength * life * life) + ')');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        target.fillStyle = g;
-        target.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+        var alpha = strength * life * life;
+        var cos = Math.cos(dot.angle), sin = Math.sin(dot.angle);
+        dot.wisps.forEach(function (wisp) {
+          var radius = r * wisp.size * (1.2 - 0.2 * life);
+          var x = dot.x * W + (wisp.along * cos - wisp.across * sin) * r;
+          var y = dot.y * H + (wisp.along * sin + wisp.across * cos) * r;
+          target.save();
+          target.translate(x, y);
+          target.rotate(wisp.rot);
+          target.scale(wisp.stretch, wisp.thin);
+          var g = target.createRadialGradient(0, 0, 0, 0, 0, radius);
+          g.addColorStop(0, 'rgba(0,0,0,' + alpha + ')');
+          g.addColorStop(0.45, 'rgba(0,0,0,' + (alpha * 0.55) + ')');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          target.fillStyle = g;
+          target.fillRect(-radius, -radius, radius * 2, radius * 2);
+          target.restore();
+        });
       });
     };
 
@@ -245,15 +275,15 @@
       ctx.fillRect(0, 0, W, H);
       if (trail.length) {
         ctx.globalCompositeOperation = 'destination-out';
-        paintTrail(ctx, 0.8);
+        paintTrail(ctx, 0.5);
       }
       ctx.globalCompositeOperation = 'source-over';
 
       clearCtx.clearRect(0, 0, W, H);
-      if (trail.length && clearImg) {
-        paintTrail(clearCtx, 0.55);
+      if (trail.length && clearGraded) {
+        paintTrail(clearCtx, 0.3);
         clearCtx.globalCompositeOperation = 'source-in';
-        drawClearPhoto();
+        clearCtx.drawImage(clearGraded, 0, 0);
         // Cloud near the top has no hills behind it to reveal, so the clearing fades out towards the sky
         clearCtx.globalCompositeOperation = 'destination-in';
         clearCtx.fillStyle = mask;
@@ -268,14 +298,14 @@
       last = now;
       time += dt;
       var ease = 1 - Math.pow(0.004, dt);
-      var moved = Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y);
       pointer.x += (pointer.tx - pointer.x) * ease;
       pointer.y += (pointer.ty - pointer.y) * ease;
       trail.forEach(function (dot) { dot.life -= dt; });
       trail = trail.filter(function (dot) { return dot.life > 0; });
       var newest = trail[trail.length - 1];
-      if (pointer.inside && (!newest || Math.abs(newest.x - pointer.x) + Math.abs(newest.y - pointer.y) > 0.012 || moved > 0.002)) {
-        trail.push({ x: pointer.x, y: pointer.y, life: TRAIL_LIFE });
+      if (pointer.inside && (!newest || Math.abs(newest.x - pointer.x) + Math.abs(newest.y - pointer.y) > 0.025)) {
+        var angle = newest ? Math.atan2((pointer.y - newest.y) * heroH, (pointer.x - newest.x) * heroW) : Math.random() * Math.PI;
+        trail.push({ x: pointer.x, y: pointer.y, life: TRAIL_LIFE, angle: angle, wisps: makeWisps(angle) });
         if (trail.length > 40) trail.shift();
       } else if (pointer.inside && newest) {
         newest.life = Math.max(newest.life, TRAIL_LIFE * 0.85);
@@ -306,7 +336,8 @@
         var y = (e.clientY + window.pageYOffset - heroTop) / heroH;
         pointer.tx = e.clientX / heroW;
         pointer.ty = y;
-        pointer.inside = y >= 0 && y <= 1;
+        // Over the header and links the pointer is aiming, not wiping the fog, so the hills stay put there
+        pointer.inside = y >= 0 && y <= 1 && !(e.target.closest && e.target.closest('.header, a, button'));
       }, { passive: true });
       document.addEventListener('mouseleave', function () { pointer.inside = false; });
     }
@@ -314,7 +345,7 @@
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { if (shown) { size(); draw(); } }, 150);
+      resizeTimer = setTimeout(function () { if (shown) { size(); gradeClearPhoto(); draw(); } }, 150);
     });
 
     // The texture is prepared while the preloader runs, but the fog only rolls in once the curtain has fully lifted
@@ -322,6 +353,7 @@
       if (shown || !tile || !introEnded) return;
       shown = true;
       size();
+      gradeClearPhoto();
       draw();
       canvas.classList.add('is-on');
       clearCanvas.classList.add('is-on');
@@ -344,7 +376,7 @@
         var clear = new Image();
         clear.decoding = 'async';
         clear.src = '/assets/img/hero-clear-1280.webp';
-        (clear.decode ? clear.decode() : Promise.resolve()).then(function () { clearImg = clear; }).catch(function () {});  // no clear copy: the trail still thins the fog
+        (clear.decode ? clear.decode() : Promise.resolve()).then(function () { clearImg = clear; if (shown) gradeClearPhoto(); }).catch(function () {});  // no clear copy: the trail still thins the fog
       }
     };
     if (document.readyState === 'complete') start();
