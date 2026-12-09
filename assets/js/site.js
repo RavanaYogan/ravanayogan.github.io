@@ -819,16 +819,6 @@
     if (!buttons.length || !result) return;
     var techOf = function (li) { return (li.dataset.tech || '').split(/\s+/); };
     var nameOf = function (li) { return li.querySelector('h3').textContent.trim(); };
-    buttons.forEach(function (btn) {
-      var key = btn.dataset.tech;
-      var n = projectItems.filter(function (li) { return techOf(li).indexOf(key) !== -1; }).length;
-      if (n) {
-        var count = document.createElement('span');
-        count.className = 'count';
-        count.textContent = n;
-        btn.appendChild(count);
-      }
-    });
     var clear = function () {
       projectItems.forEach(function (li) { li.classList.remove('is-dim', 'is-match'); });
       result.textContent = '';
@@ -841,7 +831,7 @@
         if (wasActive) return;
         btn.setAttribute('aria-pressed', 'true');
         var key = btn.dataset.tech;
-        var label = btn.firstChild.textContent.trim();
+        var label = btn.textContent.trim();
         var matches = projectItems.filter(function (li) { return techOf(li).indexOf(key) !== -1; });
         matches.forEach(openOthersFor);
         projectItems.forEach(function (li) { li.classList.add(matches.indexOf(li) === -1 ? 'is-dim' : 'is-match'); });

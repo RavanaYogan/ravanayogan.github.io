@@ -464,10 +464,8 @@ html:not(.js) .reveal .mask > span { transform: none; }
   display: inline-flex; align-items: center; gap: 8px; border: 1px solid #ccc; border-radius: 999px;
   padding: 8px 14px; font-size: 15px; transition: background .25s, color .25s, border-color .25s;
 }
-.tech .count { font-size: 11px; color: var(--muted); }
 .tech:hover { border-color: var(--dark); }
 .tech[aria-pressed="true"] { background: var(--red-deep); color: #fff; border-color: var(--red-deep); }
-.tech[aria-pressed="true"] .count { color: #fff; }
 .stack-result { min-height: 1.6em; margin-top: 30px; font-weight: 300; color: #333; }
 .stack-result a { text-underline-offset: 3px; }
 
