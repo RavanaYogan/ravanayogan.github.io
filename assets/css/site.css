@@ -87,7 +87,7 @@ html.intro .preloader {
 }
 .header nav a:hover::after { transform: translateX(-50%) scale(1); }
 
-.menu-button-wrap { position: fixed; right: 0; top: 0; z-index: 6; transform: scale(0); }
+.menu-button-wrap { position: fixed; right: 0; top: 0; z-index: 6; transform: scale(0); visibility: hidden; }
 .menu-button {
   position: relative; margin: 20px; width: 80px; height: 80px; border-radius: 50%;
   background: var(--dark-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -103,7 +103,7 @@ html.intro .preloader {
 .menu-open .burger::after { transform: rotate(45deg); top: -1px; }
 
 .menu {
-  position: fixed; top: 0; right: 0; z-index: 5; height: 100vh; width: min(480px, 100vw);
+  position: fixed; top: 0; right: 0; z-index: 5; height: 100vh; height: 100dvh; width: min(480px, 100vw);
   background: var(--menu); color: #fff;
   transform: translateX(calc(100% + 100px)); transition: transform .8s var(--ease);
   visibility: hidden;
@@ -150,7 +150,7 @@ html.intro .preloader {
 }
 
 /* ---------- Landing ---------- */
-.landing { position: relative; height: 100vh; min-height: 560px; overflow: hidden; background: var(--dark); color: #fff; }
+.landing { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--dark); color: #fff; }
 /* Three layers: misty hills (bg), marquee, rider cut-out (fg). Both images share size and crop so the rider lines up exactly. */
 .hero-layer, .hero-layer img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-layer img { object-fit: cover; object-position: 38% 50%; }
@@ -164,6 +164,9 @@ html.intro .preloader {
 .hero-fg { z-index: 3; }
 .hero-copy { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .hero-copy .hero-text { pointer-events: auto; }
+/* Live fog drawn by site.js: sits right above the hills photo, under the darkening, marquee and rider */
+.hero-mist { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 2.4s ease; }
+.hero-mist.is-on { opacity: 1; }
 html.intro .landing-inner, html.intro .hero-copy { transform: translateY(300px); }
 @media (min-width: 901px) { html.intro .hero-layer { transform: scale(1.08); } }
 .slider-wrap { position: absolute; bottom: clamp(40px, 7vh, 74px); }
@@ -405,7 +408,7 @@ html:not(.js) .timeline-progress { transform: scaleY(1); }
   .logo .code-by { display: none; }
   .logo:hover .name { padding-right: 0; }
   .logo:hover .yogan { transform: none; }
-  .menu-button-wrap { transform: scale(1); }
+  .menu-button-wrap { transform: scale(1); visibility: visible; }
   .menu-button { width: 64px; height: 64px; margin: 14px; }
   .about-facts { grid-template-columns: 1fr 1fr; }
 }
@@ -504,7 +507,7 @@ main, .creative, .contact { overflow-x: clip; }
   .more-work { margin-top: 36px; }
   .sports-list { gap: 28px; }
   .contact-title h2 { font-size: 40px; }
-  .contact-links .btn-round { width: 100%; padding: 14px 20px; }
+  .contact-links .btn-round { width: 100%; padding: 14px 20px; font-size: clamp(13px, 4.1vw, 16px); }
 }
 
 /* ---------- Contact page ---------- */
@@ -572,3 +575,41 @@ main, .creative, .contact { overflow-x: clip; }
 .other-work > summary:hover .other-toggle, .other-work > summary:focus-visible .other-toggle { background: var(--dark); color: #fff; border-color: var(--dark); }
 .other-work .project-list { margin-top: 0; }
 .other-work .project-list > li:first-child .project-row { border-top: 0; }
+
+/* Project rows slide in as they reach the viewport (site.js adds .in-view) */
+.js .project-list > li { opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .9s var(--ease); }
+.js .project-list > li.in-view { opacity: 1; transform: none; }
+.row-thumb { display: none; }
+/* Phones and tablets have no hover preview: each row shows its own, unveiled as it scrolls in */
+@media (max-width: 900px) {
+  .project-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .project-row .row-thumb {
+    display: flex; align-items: center; justify-content: center; grid-column: 2; grid-row: 1 / span 2; align-self: center;
+    width: clamp(76px, 22vw, 124px); aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden;
+    clip-path: inset(100% 0 0 0 round 6px); transition: clip-path .9s var(--ease) .15s;
+  }
+  .project-row .row-thumb img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.3); transition: transform 1.3s var(--ease) .15s; }
+  .project-row .row-thumb b { color: #fff; font-size: clamp(26px, 7vw, 40px); font-weight: 300; }
+  .in-view > .project-row .row-thumb { clip-path: inset(0 0 0 0 round 6px); }
+  .in-view > .project-row .row-thumb img { transform: none; }
+}
+/* Creative cards lean in under the pointer */
+.slide-card img { transition: transform .6s var(--ease); }
+@media (hover: hover) { .slide-card:hover img { transform: scale(1.05); } }
+/* Touch screens: show the hover fills on tap instead */
+.btn-round, .project-row a, .menu-button, .filter, .tech { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .btn-round:active::after { top: -25%; width: 150%; }
+  .btn-round:active span { color: #fff; }
+  .project-row:active { opacity: .6; }
+}
+/* Landscape phones: the hero fits one short screen, with the copy beside the rider as on desktop */
+@media (orientation: landscape) and (max-height: 520px) {
+  .landing { min-height: 320px; }
+  .hero-text { top: 26%; bottom: auto; left: 60%; right: 24px; max-width: none; font-size: 15px; }
+  .hero-text svg { margin-bottom: 14px; transform: scale(1.4); }
+  .slider-wrap { bottom: 5vh; }
+  .slider p { font-size: 30vh; }
+}
+/* Mid-size desktops: keep the Get in touch circle clear of the email and phone buttons */
+@media (min-width: 1101px) and (max-width: 1400px) { .contact-cta { left: auto; right: 0; } }

@@ -98,7 +98,9 @@
         }
       });
     }
+    var running = true;
     var tick = function () {
+      if (!running) return;
       if (html.classList.contains('intro')) { requestAnimationFrame(tick); return; }  // idle behind the preloader
       if (xPercent < -100) xPercent = 0;
       else if (xPercent > 0) xPercent = -100;
@@ -110,6 +112,165 @@
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
+    // No point moving the name while the hero is scrolled away
+    if ('IntersectionObserver' in window && $('.landing')) {
+      new IntersectionObserver(function (entries) {
+        var visible = entries[0].isIntersecting;
+        if (visible && !running) { running = true; requestAnimationFrame(tick); }
+        else if (!visible) running = false;
+      }).observe($('.landing'));
+    }
+  })();
+
+  // Hero fog: light grey mist drifting slowly behind the rider, thinning around the pointer
+  (function heroMist() {
+    var landing = $('.landing');
+    var bg = landing && $('.hero-bg', landing);
+    if (!bg) return;
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.className = 'hero-mist';
+    canvas.setAttribute('aria-hidden', 'true');
+    landing.insertBefore(canvas, bg.nextSibling);
+
+    // Three fog banks of different sizes and speeds: where they overlap keeps changing, so the fog rolls instead of sliding.
+    // drift and rise in CSS px per second, scale = tile height / hero height, depth = pointer parallax in px, scroll = scroll parallax
+    var layers = [
+      { scale: 1.45, drift: 5, rise: 0, alpha: 0.68, y: 0.05, depth: 8, scroll: 0.04, phase: 0 },
+      { scale: 0.95, drift: 9, rise: -1.2, alpha: 0.5, y: 0.4, depth: 16, scroll: 0.08, phase: 2.1 },
+      { scale: 0.62, drift: 14, rise: 0.6, alpha: 0.3, y: 0.7, depth: 26, scroll: 0.14, phase: 4.2 }
+    ];
+    var tile = null, tileAspect = 2, mask = null;
+    var W = 1, H = 1, res = 0.5, heroTop = 0, heroW = 1, heroH = 1;
+    var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, strength: 0, target: 0 };
+    var running = false, visible = true, last = 0, sinceDraw = 1;
+    var time = Math.random() * 600;
+
+    // The texture ships as a 13 KB greyscale WebP; its brightness becomes the fog's opacity here, once
+    var tint = function (img) {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      var cx = c.getContext('2d');
+      cx.drawImage(img, 0, 0);
+      var data = cx.getImageData(0, 0, c.width, c.height);
+      var px = data.data;
+      for (var i = 0; i < px.length; i += 4) {
+        px[i + 3] = px[i];
+        px[i] = 236; px[i + 1] = 239; px[i + 2] = 243;
+      }
+      cx.putImageData(data, 0, 0);
+      return c;
+    };
+
+    var size = function () {
+      var rect = landing.getBoundingClientRect();
+      heroTop = rect.top + window.pageYOffset;
+      heroW = Math.max(rect.width, 1);
+      heroH = Math.max(rect.height, 1);
+      res = Math.min(0.5, 960 / heroW);
+      W = canvas.width = Math.max(1, Math.round(heroW * res));
+      H = canvas.height = Math.max(1, Math.round(heroH * res));
+      mask = ctx.createLinearGradient(0, 0, 0, H);
+      mask.addColorStop(0, 'rgba(0,0,0,.25)');
+      mask.addColorStop(0.3, 'rgba(0,0,0,.75)');
+      mask.addColorStop(0.55, '#000');
+      mask.addColorStop(1, '#000');
+    };
+
+    var draw = function () {
+      var scrollY = Math.min(window.pageYOffset, heroH);
+      var px = pointer.x - 0.5, py = pointer.y - 0.5;
+      ctx.clearRect(0, 0, W, H);
+      layers.forEach(function (layer) {
+        var th = H * layer.scale, tw = th * tileAspect;
+        var ox = ((time * layer.drift + px * layer.depth) * res) % tw;
+        var oy = ((layer.y * heroH + time * layer.rise - scrollY * layer.scroll + py * layer.depth * 0.5) * res) % th;
+        if (ox < 0) ox += tw;
+        if (oy < 0) oy += th;
+        ctx.globalAlpha = layer.alpha * (0.8 + 0.2 * Math.sin(time * 0.12 + layer.phase));
+        for (var x = ox - tw; x < W; x += tw) {
+          for (var y = oy - th; y < H; y += th) ctx.drawImage(tile, x, y, tw, th);
+        }
+      });
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, W, H);
+      if (pointer.strength > 0.01) {
+        var cx = pointer.x * W, cy = pointer.y * H, r = Math.max(W, H) * 0.2;
+        var hole = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        hole.addColorStop(0, 'rgba(0,0,0,' + (0.6 * pointer.strength) + ')');
+        hole.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = hole;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    };
+
+    var frame = function (now) {
+      if (!running) return;
+      var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+      last = now;
+      time += dt;
+      var ease = 1 - Math.pow(0.002, dt);
+      pointer.x += (pointer.tx - pointer.x) * ease;
+      pointer.y += (pointer.ty - pointer.y) * ease;
+      pointer.strength += (pointer.target - pointer.strength) * ease * 0.5;
+      sinceDraw += dt;
+      // The drift is slow, so 30 fps is plenty unless the pointer is shaping the fog
+      if (sinceDraw >= 1 / 31 || pointer.strength > 0.01) { draw(); sinceDraw = 0; }
+      requestAnimationFrame(frame);
+    };
+    var play = function () {
+      if (running || !tile || reduceMotion || !visible) return;
+      running = true;
+      last = 0;
+      requestAnimationFrame(frame);
+    };
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) play(); else running = false;
+      }).observe(landing);
+    }
+
+    if (finePointer && !reduceMotion) {
+      window.addEventListener('pointermove', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        var y = (e.clientY + window.pageYOffset - heroTop) / heroH;
+        pointer.tx = e.clientX / heroW;
+        pointer.ty = y;
+        pointer.target = y >= 0 && y <= 1 ? 1 : 0;
+      }, { passive: true });
+      document.addEventListener('mouseleave', function () { pointer.target = 0; });
+    }
+
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { if (tile) { size(); draw(); } }, 150);
+    });
+
+    var start = function () {
+      var img = new Image();
+      img.decoding = 'async';
+      img.src = '/assets/img/hero-mist.webp';
+      var ready = img.decode ? img.decode() : new Promise(function (resolve, reject) { img.onload = resolve; img.onerror = reject; });
+      ready.then(function () {
+        tile = tint(img);
+        tileAspect = tile.width / tile.height;
+        size();
+        draw();
+        canvas.classList.add('is-on');
+        play();
+      }).catch(function () {});  // no texture, no fog: the photo already shows mist
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
   })();
 
   /* ---------- Menu ---------- */
@@ -135,16 +296,31 @@
     button.addEventListener('click', function () { setOpen(!open); });
     $$('a', panel).forEach(function (a) { a.addEventListener('click', function () { if (open) setOpen(false); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { setOpen(false); button.focus(); } });
+    // Keep Tab inside the open menu: the button, then the menu links
+    document.addEventListener('keydown', function (e) {
+      if (!open || e.key !== 'Tab') return;
+      var stops = [button].concat($$('a', panel));
+      var first = stops[0], lastStop = stops[stops.length - 1];
+      var current = stops.indexOf(document.activeElement);
+      if (current === -1 || (e.shiftKey && current === 0) || (!e.shiftKey && current === stops.length - 1)) {
+        e.preventDefault();
+        (e.shiftKey && current <= 0 ? lastStop : first).focus();
+      }
+    });
 
     if (ScrollTrigger) {
       gsap.matchMedia().add('(min-width: 641px)', function () {
-        gsap.set(wrap, { scale: 0 });
+        // While scaled away the button is also hidden, so keyboard focus skips it
+        gsap.set(wrap, { scale: 0, visibility: 'hidden' });
         ScrollTrigger.create({
           trigger: document.documentElement, start: 0, end: function () { return window.innerHeight; },
-          onLeave: function () { gsap.to(wrap, { scale: 1, duration: 0.25, ease: 'power1.out' }); },
-          onEnterBack: function () { gsap.to(wrap, { scale: 0, duration: 0.25, ease: 'power1.out' }); if (open) setOpen(false); }
+          onLeave: function () { gsap.set(wrap, { visibility: 'visible' }); gsap.to(wrap, { scale: 1, duration: 0.25, ease: 'power1.out', overwrite: true }); },
+          onEnterBack: function () {
+            gsap.to(wrap, { scale: 0, duration: 0.25, ease: 'power1.out', overwrite: true, onComplete: function () { gsap.set(wrap, { visibility: 'hidden' }); } });
+            if (open) setOpen(false);
+          }
         });
-        return function () { gsap.set(wrap, { clearProps: 'transform' }); };
+        return function () { gsap.set(wrap, { clearProps: 'transform,visibility' }); };
       });
     }
   })();
@@ -275,6 +451,33 @@
     });
   })();
 
+  // Project rows slide in as they reach the viewport; phones and tablets also get a preview per row (CSS shows it up to 900px)
+  (function projectRows() {
+    if (!projectItems.length) return;
+    projectItems.forEach(function (li) {
+      var row = $('.project-row', li);
+      if (!row) return;
+      var thumb = document.createElement('span');
+      thumb.className = 'row-thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      thumb.style.backgroundColor = li.dataset.color || '#1c1d20';
+      if (li.dataset.img) {
+        var img = document.createElement('img');
+        img.src = li.dataset.img;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        thumb.appendChild(img);
+      } else {
+        var letter = document.createElement('b');
+        letter.textContent = ((li.dataset.card || '').split('|')[0] || $('h3', li).textContent).trim().charAt(0);
+        thumb.appendChild(letter);
+      }
+      row.appendChild(thumb);
+    });
+    observeOnce(projectItems, 'in-view', { threshold: 0.15 });
+  })();
+
   /* ---------- Other projects (Read more) ---------- */
   var others = $('.other-work');
   var openOthersFor = function (el) { if (others && el && others.contains(el)) others.open = true; };
@@ -369,10 +572,11 @@
   /* ---------- Creative rows + contact parallax ---------- */
   if (ScrollTrigger && !reduceMotion) {
     var desktop = window.matchMedia('(min-width: 901px)').matches;
-    if (desktop && $('.creative')) $$('.slide-row').forEach(function (row) {
+    if ($('.creative')) $$('.slide-row').forEach(function (row) {
       var dir = Number(row.dataset.dir) || 1;
-      gsap.fromTo(row, { x: 0 }, { x: 150 * dir, ease: 'none', scrollTrigger: { trigger: '.creative', start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo(row, { x: 0 }, { x: (desktop ? 150 : 60) * dir, ease: 'none', scrollTrigger: { trigger: '.creative', start: 'top bottom', end: 'bottom top', scrub: true } });
     });
+    if ($('.landing .hero-text')) gsap.to('.landing .hero-text', { y: -70, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.landing', start: 'top top', end: 'bottom 30%', scrub: true } });
     // The white curve shrinks while the footer slides up from under it (phones get a shorter travel)
     var contactEnd = desktop ? 'bottom bottom' : 'top 15%';
     if ($('.circle-wrap')) gsap.fromTo('.circle-wrap', { height: 50 }, { height: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: contactEnd, scrub: true } });
