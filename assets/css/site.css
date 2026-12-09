@@ -330,7 +330,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
   transition: background .35s, border-color .35s, color .35s, transform .35s var(--ease), box-shadow .35s;
 }
 .t-node:hover, .t-node:focus-visible { transform: scale(1.12); }
-.t-node.is-reached { background: var(--red); border-color: var(--red); color: #fff; }
+.t-node.is-reached { background: var(--red-deep); border-color: var(--red-deep); color: #fff; }
 .t-node.is-current { box-shadow: 0 0 0 7px rgba(226, 54, 54, .15); }
 .t-node[hidden] { display: none; }
 .t-item {
@@ -446,7 +446,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .stack-group li { --tone: var(--gem); }
 .stack-group.is-open .tech { background: #fff; border-color: color-mix(in srgb, var(--tone) 50%, transparent); box-shadow: 0 6px 22px -12px var(--tone); }
 .stack-group.is-open .tech:hover { border-color: var(--tone); }
-.stack-group.is-open .tech[aria-pressed="true"] { background: var(--tone); border-color: var(--tone); }
+.stack-group.is-open .tech[aria-pressed="true"] { background: color-mix(in srgb, var(--tone) 55%, #000); border-color: color-mix(in srgb, var(--tone) 55%, #000); }
 .stack-branches { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .stack-branches path { fill: none; stroke-linecap: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset .75s cubic-bezier(.25, 1, .5, 1) var(--d, 0s); }
 .stack-branches .branch { stroke-width: 1.5; opacity: .85; }
@@ -476,7 +476,8 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* Moving gallery: site.js doubles each row's cards into a track that loops, rows in opposite directions, paused on hover */
 .slide-track { display: flex; width: max-content; animation: slide-loop 70s linear infinite; }
 .slide-row[data-dir="-1"] .slide-track { animation-direction: reverse; }
-.slide-row:hover .slide-track { animation-play-state: paused; }
+.slide-row:hover .slide-track,
+.slide-row:focus-within .slide-track { animation-play-state: paused; }
 @keyframes slide-loop { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .slide-track { animation: none; } }
 .slide-card { flex: 0 0 auto; width: 30vw; height: 20vw; min-height: 160px; margin-right: 3vw; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
