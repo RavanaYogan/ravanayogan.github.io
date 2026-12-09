@@ -140,6 +140,8 @@
     var landing = $('.landing');
     var bg = landing && $('.hero-bg', landing);
     if (!bg) return;
+    // Phones skip the drifting fog and show the photo as it is
+    if (!window.matchMedia('(min-width: 901px)').matches) return;
     var canvas = document.createElement('canvas');
     var ctx = canvas.getContext && canvas.getContext('2d');
     if (!ctx) return;
