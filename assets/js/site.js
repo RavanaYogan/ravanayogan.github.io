@@ -31,8 +31,8 @@
       introEnded = true;
       return;
     }
-    // Tamil, Malayalam, Kannada, Hindi, Telugu, Bengali, Gujarati, Odia, English, Arabic, Russian, Punjabi, Japanese
-    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'যোগান', 'યોગન', 'ଯୋଗନ', 'YOGAN', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン'];
+    // Tamil, Malayalam, Kannada, Hindi, Telugu, Bengali, Gujarati, Odia, Arabic, Russian, Punjabi, Japanese, ending on English
+    var words = ['யோகன்', 'യോഗൻ', 'ಯೋಗನ್', 'योगन', 'యోగన్', 'যোগান', 'યોગન', 'ଯୋଗନ', 'يوغان', 'Йоган', 'ਯੋਗਨ', 'ヨガン', 'YOGAN'];
     var FIRST = 1100, STEP = 330, HOLD = 500;
     var total = FIRST + STEP * (words.length - 1) + HOLD;
     var wordEl = $('#preloader-word');
@@ -135,7 +135,7 @@
     }
   })();
 
-  // Hero fog: light grey mist drifting slowly behind the rider, thinning around the pointer
+  // Hero fog: thin mist drifting on a slow wind behind the rider; the pointer leaves a fading trail that clears it
   (function heroMist() {
     var landing = $('.landing');
     var bg = landing && $('.hero-bg', landing);
@@ -147,20 +147,28 @@
     if (!ctx) return;
     canvas.className = 'hero-mist';
     canvas.setAttribute('aria-hidden', 'true');
+    // Under the fog, a de-fogged copy of the hills shows through wherever the pointer trail passes
+    var clearCanvas = document.createElement('canvas');
+    var clearCtx = clearCanvas.getContext('2d');
+    clearCanvas.className = 'hero-mist hero-clear';
+    clearCanvas.setAttribute('aria-hidden', 'true');
     landing.insertBefore(canvas, bg.nextSibling);
+    landing.insertBefore(clearCanvas, canvas);
 
-    // Three fog banks of different sizes and speeds: where they overlap keeps changing, so the fog rolls instead of sliding.
-    // drift and rise in CSS px per second, scale = tile height / hero height, depth = pointer parallax in px, scroll = scroll parallax
+    // Three fog banks of different sizes and speeds; each sways on its own slow gust so the fog rolls instead of sliding.
+    // drift and rise in CSS px per second, sway in px, scale = tile height / hero height, depth = pointer parallax in px
     var layers = [
-      { scale: 1.45, drift: 5, rise: 0, alpha: 0.68, y: 0.05, depth: 8, scroll: 0.04, phase: 0 },
-      { scale: 0.95, drift: 9, rise: -1.2, alpha: 0.5, y: 0.4, depth: 16, scroll: 0.08, phase: 2.1 },
-      { scale: 0.62, drift: 14, rise: 0.6, alpha: 0.3, y: 0.7, depth: 26, scroll: 0.14, phase: 4.2 }
+      { scale: 1.5, drift: 4, rise: 0, sway: 60, alpha: 0.4, y: 0.05, depth: 8, scroll: 0.04, phase: 0 },
+      { scale: 1, drift: 7, rise: -0.8, sway: 90, alpha: 0.3, y: 0.4, depth: 16, scroll: 0.08, phase: 2.1 },
+      { scale: 0.65, drift: 11, rise: 0.5, sway: 120, alpha: 0.18, y: 0.7, depth: 26, scroll: 0.14, phase: 4.2 }
     ];
-    var tile = null, tileAspect = 2, mask = null;
+    var tile = null, tileAspect = 2, mask = null, clearImg = null, clearGraded = null;
     var W = 1, H = 1, res = 0.5, heroTop = 0, heroW = 1, heroH = 1;
-    var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, strength: 0, target: 0 };
+    var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, inside: false };
+    var trail = [];
     var running = false, visible = true, last = 0, sinceDraw = 1;
     var time = Math.random() * 600;
+    var TRAIL_LIFE = 2.2;
 
     // The texture ships as a 13 KB greyscale WebP; its brightness becomes the fog's opacity here, once
     var tint = function (img) {
@@ -185,13 +193,64 @@
       heroW = Math.max(rect.width, 1);
       heroH = Math.max(rect.height, 1);
       res = Math.min(0.5, 960 / heroW);
-      W = canvas.width = Math.max(1, Math.round(heroW * res));
-      H = canvas.height = Math.max(1, Math.round(heroH * res));
+      W = canvas.width = clearCanvas.width = Math.max(1, Math.round(heroW * res));
+      H = canvas.height = clearCanvas.height = Math.max(1, Math.round(heroH * res));
       mask = ctx.createLinearGradient(0, 0, 0, H);
       mask.addColorStop(0, 'rgba(0,0,0,.25)');
       mask.addColorStop(0.3, 'rgba(0,0,0,.75)');
       mask.addColorStop(0.55, '#000');
       mask.addColorStop(1, '#000');
+    };
+
+    // Same crop as the photo (object-fit cover, object-position 38% 50%) and the same forest grade as site.css, cached once per size
+    var gradeClearPhoto = function () {
+      if (!clearImg) return;
+      clearGraded = document.createElement('canvas');
+      clearGraded.width = W;
+      clearGraded.height = H;
+      var gx = clearGraded.getContext('2d');
+      gx.filter = 'sepia(.12) saturate(1.28) hue-rotate(-6deg) contrast(1.06) brightness(.94)';
+      var scale = Math.max(W / clearImg.naturalWidth, H / clearImg.naturalHeight);
+      var dw = clearImg.naturalWidth * scale, dh = clearImg.naturalHeight * scale;
+      gx.drawImage(clearImg, (W - dw) * 0.38, (H - dh) * 0.5, dw, dh);
+    };
+
+    // Each trail point is a few small stretched wisps along the stroke, not one round hole
+    var makeWisps = function (angle) {
+      var wisps = [];
+      for (var i = 0; i < 3; i++) {
+        wisps.push({
+          along: (Math.random() - 0.5) * 1.4, across: (Math.random() - 0.5) * 0.9,
+          stretch: 1.5 + Math.random() * 1.1, thin: 0.45 + Math.random() * 0.35,
+          rot: angle + (Math.random() - 0.5) * 0.7, size: 0.7 + Math.random() * 0.5
+        });
+      }
+      return wisps;
+    };
+
+    var paintTrail = function (target, strength) {
+      var r = Math.max(W, H) * 0.028;
+      trail.forEach(function (dot) {
+        var life = dot.life / TRAIL_LIFE;
+        var alpha = strength * life * life;
+        var cos = Math.cos(dot.angle), sin = Math.sin(dot.angle);
+        dot.wisps.forEach(function (wisp) {
+          var radius = r * wisp.size * (1.2 - 0.2 * life);
+          var x = dot.x * W + (wisp.along * cos - wisp.across * sin) * r;
+          var y = dot.y * H + (wisp.along * sin + wisp.across * cos) * r;
+          target.save();
+          target.translate(x, y);
+          target.rotate(wisp.rot);
+          target.scale(wisp.stretch, wisp.thin);
+          var g = target.createRadialGradient(0, 0, 0, 0, 0, radius);
+          g.addColorStop(0, 'rgba(0,0,0,' + alpha + ')');
+          g.addColorStop(0.45, 'rgba(0,0,0,' + (alpha * 0.55) + ')');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          target.fillStyle = g;
+          target.fillRect(-radius, -radius, radius * 2, radius * 2);
+          target.restore();
+        });
+      });
     };
 
     var draw = function () {
@@ -200,11 +259,12 @@
       ctx.clearRect(0, 0, W, H);
       layers.forEach(function (layer) {
         var th = H * layer.scale, tw = th * tileAspect;
-        var ox = ((time * layer.drift + px * layer.depth) * res) % tw;
-        var oy = ((layer.y * heroH + time * layer.rise - scrollY * layer.scroll + py * layer.depth * 0.5) * res) % th;
+        var gust = Math.sin(time * 0.045 + layer.phase) + 0.5 * Math.sin(time * 0.11 + layer.phase * 1.7);
+        var ox = ((time * layer.drift + gust * layer.sway + px * layer.depth) * res) % tw;
+        var oy = ((layer.y * heroH + time * layer.rise + Math.sin(time * 0.07 + layer.phase) * 14 - scrollY * layer.scroll + py * layer.depth * 0.5) * res) % th;
         if (ox < 0) ox += tw;
         if (oy < 0) oy += th;
-        ctx.globalAlpha = layer.alpha * (0.8 + 0.2 * Math.sin(time * 0.12 + layer.phase));
+        ctx.globalAlpha = layer.alpha * (0.78 + 0.22 * Math.sin(time * 0.09 + layer.phase));
         for (var x = ox - tw; x < W; x += tw) {
           for (var y = oy - th; y < H; y += th) ctx.drawImage(tile, x, y, tw, th);
         }
@@ -213,16 +273,23 @@
       ctx.globalCompositeOperation = 'destination-in';
       ctx.fillStyle = mask;
       ctx.fillRect(0, 0, W, H);
-      if (pointer.strength > 0.01) {
-        var cx = pointer.x * W, cy = pointer.y * H, r = Math.max(W, H) * 0.2;
-        var hole = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        hole.addColorStop(0, 'rgba(0,0,0,' + (0.6 * pointer.strength) + ')');
-        hole.addColorStop(1, 'rgba(0,0,0,0)');
+      if (trail.length) {
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = hole;
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        paintTrail(ctx, 0.5);
       }
       ctx.globalCompositeOperation = 'source-over';
+
+      clearCtx.clearRect(0, 0, W, H);
+      if (trail.length && clearGraded) {
+        paintTrail(clearCtx, 0.3);
+        clearCtx.globalCompositeOperation = 'source-in';
+        clearCtx.drawImage(clearGraded, 0, 0);
+        // Cloud near the top has no hills behind it to reveal, so the clearing fades out towards the sky
+        clearCtx.globalCompositeOperation = 'destination-in';
+        clearCtx.fillStyle = mask;
+        clearCtx.fillRect(0, 0, W, H);
+        clearCtx.globalCompositeOperation = 'source-over';
+      }
     };
 
     var frame = function (now) {
@@ -230,13 +297,22 @@
       var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
       time += dt;
-      var ease = 1 - Math.pow(0.002, dt);
+      var ease = 1 - Math.pow(0.004, dt);
       pointer.x += (pointer.tx - pointer.x) * ease;
       pointer.y += (pointer.ty - pointer.y) * ease;
-      pointer.strength += (pointer.target - pointer.strength) * ease * 0.5;
+      trail.forEach(function (dot) { dot.life -= dt; });
+      trail = trail.filter(function (dot) { return dot.life > 0; });
+      var newest = trail[trail.length - 1];
+      if (pointer.inside && (!newest || Math.abs(newest.x - pointer.x) + Math.abs(newest.y - pointer.y) > 0.025)) {
+        var angle = newest ? Math.atan2((pointer.y - newest.y) * heroH, (pointer.x - newest.x) * heroW) : Math.random() * Math.PI;
+        trail.push({ x: pointer.x, y: pointer.y, life: TRAIL_LIFE, angle: angle, wisps: makeWisps(angle) });
+        if (trail.length > 40) trail.shift();
+      } else if (pointer.inside && newest) {
+        newest.life = Math.max(newest.life, TRAIL_LIFE * 0.85);
+      }
       sinceDraw += dt;
-      // The drift is slow, so 30 fps is plenty unless the pointer is shaping the fog
-      if (sinceDraw >= 1 / 31 || pointer.strength > 0.01) { draw(); sinceDraw = 0; }
+      // The drift is slow, so 30 fps is plenty unless the pointer trail is fading
+      if (sinceDraw >= 1 / 31 || trail.length) { draw(); sinceDraw = 0; }
       requestAnimationFrame(frame);
     };
     var shown = false;
@@ -260,15 +336,16 @@
         var y = (e.clientY + window.pageYOffset - heroTop) / heroH;
         pointer.tx = e.clientX / heroW;
         pointer.ty = y;
-        pointer.target = y >= 0 && y <= 1 ? 1 : 0;
+        // Over the header and links the pointer is aiming, not wiping the fog, so the hills stay put there
+        pointer.inside = y >= 0 && y <= 1 && !(e.target.closest && e.target.closest('.header, a, button'));
       }, { passive: true });
-      document.addEventListener('mouseleave', function () { pointer.target = 0; });
+      document.addEventListener('mouseleave', function () { pointer.inside = false; });
     }
 
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { if (shown) { size(); draw(); } }, 150);
+      resizeTimer = setTimeout(function () { if (shown) { size(); gradeClearPhoto(); draw(); } }, 150);
     });
 
     // The texture is prepared while the preloader runs, but the fog only rolls in once the curtain has fully lifted
@@ -276,8 +353,10 @@
       if (shown || !tile || !introEnded) return;
       shown = true;
       size();
+      gradeClearPhoto();
       draw();
       canvas.classList.add('is-on');
+      clearCanvas.classList.add('is-on');
       play();
     };
     if (!introEnded) document.addEventListener('intro:end', show);
@@ -292,6 +371,13 @@
         tileAspect = tile.width / tile.height;
         show();
       }).catch(function () {});  // no texture, no fog: the photo already shows mist
+      // The clear copy only matches the wide photo, so portrait-shaped desktops keep the fog trail alone
+      if (window.matchMedia('(min-aspect-ratio: 1001/1000)').matches) {
+        var clear = new Image();
+        clear.decoding = 'async';
+        clear.src = '/assets/img/hero-clear-1280.webp';
+        (clear.decode ? clear.decode() : Promise.resolve()).then(function () { clearImg = clear; if (shown) gradeClearPhoto(); }).catch(function () {});  // no clear copy: the trail still thins the fog
+      }
     };
     if (document.readyState === 'complete') start();
     else window.addEventListener('load', start);
@@ -518,6 +604,213 @@
     window.addEventListener('hashchange', openFromHash);
     openFromHash();
   }
+
+  /* ---------- Tech stack stage ---------- */
+  // Hovering (or tapping) a topic opens its stack below it; glowing branches grow from the topic to each technology
+  (function stackStage() {
+    var grid = $('.stack-grid');
+    if (!grid) return;
+    var groups = $$('.stack-group', grid);
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'stack-branches');
+    svg.setAttribute('aria-hidden', 'true');
+    grid.insertBefore(svg, grid.firstChild);
+    var openGroup = null, closeTimer = 0;
+    // Every branch leaves in the topic's gem colour and arrives in its own, which its technology chip takes on
+    var TONES = ['#8b5cf6', '#2f7cf6', '#06b6d4', '#16a34a', '#eab308', '#f08c00', '#e23636', '#ec4899'];
+
+    var node = function (tag, attrs) {
+      var el = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (name) { el.setAttribute(name, attrs[name]); });
+      return el;
+    };
+    var addPath = function (d, cls, delay) {
+      var path = node('path', { d: d, 'class': cls });
+      // The length is only known once the path is in the page; set it with transitions off, or the line flashes whole first
+      path.style.transition = 'none';
+      svg.appendChild(path);
+      path.style.setProperty('--len', Math.ceil(path.getTotalLength()) + 'px');
+      path.style.setProperty('--d', delay + 's');
+      getComputedStyle(path).strokeDashoffset;
+      path.style.transition = '';
+      return path;
+    };
+
+    // Settled position of a topic's lower edge: unrotated, lifted by its --y (a third of it on phones), scaled 1.06
+    var topicBase = function (group, small) {
+      var topic = $('.stack-topic', group);
+      var lift = (parseFloat(getComputedStyle(group).getPropertyValue('--y')) || 0) * (small ? 0.3 : 1);
+      return { x: topic.offsetLeft + topic.offsetWidth / 2, y: topic.offsetTop + topic.offsetHeight * (small ? 1.02 : 1.03) + lift - 2 };
+    };
+    var overlaps = function (a, b) {
+      return a.x - a.w / 2 - 14 < b.x + b.w / 2 && b.x - b.w / 2 - 14 < a.x + a.w / 2 &&
+        a.y - a.h / 2 - 10 < b.y + b.h / 2 && b.y - b.h / 2 - 10 < a.y + a.h / 2;
+    };
+    // Wide stages lay the stack out on nested arcs below the topics, chips spread evenly along each arc and never touching
+    var arcLayout = function (boxes, sx, top) {
+      var W = grid.clientWidth, bottom = grid.clientHeight - 6;
+      var cx = W / 2 + (sx - W / 2) * 0.12;
+      var rxMax = Math.min(cx, W - cx) - 70;
+      var ryMax = bottom - boxes[0].h / 2 - top;
+      var arcSpots = function (rx, ry) {
+        var spots = [];
+        for (var k = 0; k <= 200; k++) {
+          var angle = (164 - 148 * k / 200) * Math.PI / 180;
+          spots.push({ x: cx + rx * Math.cos(angle), y: top + ry * Math.sin(angle) });
+        }
+        return spots;
+      };
+      // Chips from..to on one arc, each at its target spot or the first clear one after it; null if they run off the end
+      var placeRing = function (spots, from, to, placed, target) {
+        var ring = [], prev = -1;
+        for (var i = from; i < to; i++) {
+          var box = boxes[i], found = -1;
+          for (var j = Math.max(prev + 1, target(i - from)); j < spots.length; j++) {
+            var trial = { x: spots[j].x, y: spots[j].y, w: box.w, h: box.h };
+            if (!ring.concat(placed).some(function (other) { return overlaps(trial, other); })) { found = j; break; }
+          }
+          if (found < 0) return null;
+          ring.push({ x: spots[found].x, y: spots[found].y, w: box.w, h: box.h });
+          prev = found;
+        }
+        ring.lastSpot = prev;
+        return ring;
+      };
+      // Packed tight, slid as far along the arc as keeps the free space before and after it about even
+      var placeCentred = function (spots, from, to, placed) {
+        var best = null;
+        for (var shift = 0; shift < spots.length; shift += 4) {
+          var ring = placeRing(spots, from, to, placed, function (k) { return k ? 0 : shift; });
+          if (!ring || spots.length - 1 - ring.lastSpot < shift) break;
+          best = ring;
+        }
+        return best;
+      };
+      for (var rings = 1; rings <= 4; rings++) {
+        var placed = [], next = 0;
+        for (var r = 0; r < rings && next < boxes.length; r++) {
+          var frac = rings === 1 ? 1 : r / (rings - 1);
+          var spots = arcSpots(rxMax * (0.7 + 0.3 * frac), ryMax * (rings === 1 ? 0.8 : 0.55 + 0.45 * frac));
+          var last = r === rings - 1;
+          // How many fit packed tight decides this arc's share; the last arc takes whatever is left
+          var count = boxes.length - next;
+          if (!last) {
+            while (count > 0 && !placeRing(spots, next, next + count, placed, function () { return 0; })) count--;
+            count = Math.min(count, Math.ceil((boxes.length - next) / (rings - r)) + 1);
+          }
+          var span = spots.length - 1;
+          var ring = placeRing(spots, next, next + count, placed, function (k) { return count > 1 ? Math.round(k * span / (count - 1)) : Math.round(span / 2); }) ||
+            placeCentred(spots, next, next + count, placed);
+          if (!ring) break;
+          placed = placed.concat(ring);
+          next += count;
+        }
+        if (next === boxes.length) return placed;
+      }
+      return null;
+    };
+
+    // Wide stages use the arc layout (and its taller stage), set up front so the stage does not jump on the first hover
+    var setMode = function () { grid.classList.toggle('is-arc', grid.clientWidth >= 700); };
+    setMode();
+    var drawToken = 0;
+    var draw = function () {
+      var token = ++drawToken;
+      svg.classList.remove('is-drawn');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      if (!openGroup) return;
+      var gem = getComputedStyle(openGroup).getPropertyValue('--gem').trim();
+      var defs = node('defs', {});
+      svg.appendChild(defs);
+      var toneStart = TONES.indexOf(gem) + 1;
+      var small = window.matchMedia('(max-width: 640px)').matches;
+      var start = topicBase(openGroup, small);
+      var sx = start.x, sy = start.y;
+      var list = $('ul', openGroup);
+      var items = $$('li', list);
+      setMode();
+      var spots = null;
+      if (grid.classList.contains('is-arc')) {
+        var top = Math.max.apply(null, groups.map(function (group) { return topicBase(group, small).y; })) + 8;
+        spots = arcLayout(items.map(function (li) { return { w: li.offsetWidth, h: li.offsetHeight }; }), sx, top);
+        if (!spots) grid.classList.remove('is-arc');
+      }
+      items.forEach(function (li, i) {
+        li.style.setProperty('--i', i);
+        var tone = TONES[(toneStart + i) % TONES.length];
+        li.style.setProperty('--tone', tone);
+        var ex, ey;
+        if (spots) {
+          li.style.left = (spots[i].x - spots[i].w / 2 - list.offsetLeft) + 'px';
+          li.style.top = (spots[i].y - spots[i].h / 2 - list.offsetTop) + 'px';
+          // Chips fly out from the topic's side of the stage
+          li.style.setProperty('--fx', ((sx - spots[i].x) * 0.25) + 'px');
+          ex = spots[i].x;
+          ey = spots[i].y - spots[i].h / 2;
+        } else {
+          li.style.left = li.style.top = '';
+          li.style.removeProperty('--fx');
+          // offsetLeft/Top ignore the chips' entry transform, so the branch ends where the chip settles
+          ex = list.offsetLeft + li.offsetLeft + li.offsetWidth / 2;
+          ey = list.offsetTop + li.offsetTop;
+        }
+        var drop = Math.max(ey - sy, 40);
+        var sway = (ex - sx) * 0.18 + (i % 2 ? 12 : -12);
+        var p = [sx, sy, sx + sway, sy + drop * 0.55, ex - sway * 0.6, ey - drop * 0.45, ex, ey];
+        var delay = i * 0.045;
+        var gradient = node('linearGradient', { id: 'stack-branch-' + i, gradientUnits: 'userSpaceOnUse', x1: sx, y1: sy, x2: ex, y2: ey });
+        gradient.appendChild(node('stop', { offset: '0', 'stop-color': gem }));
+        gradient.appendChild(node('stop', { offset: '1', 'stop-color': tone }));
+        defs.appendChild(gradient);
+        var curve = 'M' + p[0] + ' ' + p[1] + 'C' + p.slice(2).join(' ');
+        addPath(curve, 'glow', delay).style.stroke = 'url(#stack-branch-' + i + ')';
+        addPath(curve, 'branch', delay).style.stroke = 'url(#stack-branch-' + i + ')';
+        addPath(curve, 'pulse', delay + 0.5).style.stroke = tone;
+      });
+      // One painted frame of the hidden start before the lines grow
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { if (token === drawToken) svg.classList.add('is-drawn'); });
+      });
+    };
+
+    var open = function (group) {
+      clearTimeout(closeTimer);
+      if (group === openGroup) return;
+      if (openGroup) {
+        openGroup.classList.remove('is-open');
+        $('.stack-topic', openGroup).setAttribute('aria-expanded', 'false');
+      }
+      openGroup = group;
+      grid.classList.toggle('has-open', !!group);
+      if (group) {
+        group.classList.add('is-open');
+        $('.stack-topic', group).setAttribute('aria-expanded', 'true');
+      }
+      draw();
+    };
+
+    groups.forEach(function (group) {
+      var topic = $('.stack-topic', group);
+      topic.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(group); });
+      topic.addEventListener('click', function () { open(group); });
+      group.addEventListener('focusin', function () { open(group); });
+    });
+    // Leaving the stage folds the stack away, unless one of its technologies is picked and highlighting projects
+    grid.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      closeTimer = setTimeout(function () {
+        if (openGroup && !$('.tech[aria-pressed="true"]', openGroup)) open(null);
+      }, 500);
+    });
+    grid.addEventListener('pointerenter', function () { clearTimeout(closeTimer); });
+
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { setMode(); draw(); }, 150);
+    });
+  })();
 
   /* ---------- Tech stack filter ---------- */
   (function stack() {
@@ -842,6 +1135,19 @@
   })();
 
   /* ---------- Creative rows + contact parallax ---------- */
+  // Each row's cards are doubled into one track so the CSS loop wraps seamlessly; the copies stay out of the tab order
+  $$('.creative .slide-row').forEach(function (row) {
+    var track = document.createElement('div');
+    track.className = 'slide-track';
+    while (row.firstChild) track.appendChild(row.firstChild);
+    row.appendChild(track);
+    Array.prototype.slice.call(track.children).forEach(function (card) {
+      var copy = card.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      $$('a', copy).forEach(function (link) { link.tabIndex = -1; });
+      track.appendChild(copy);
+    });
+  });
   if (ScrollTrigger && !reduceMotion) {
     var desktop = window.matchMedia('(min-width: 901px)').matches;
     if ($('.creative')) $$('.slide-row').forEach(function (row) {
