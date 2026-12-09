@@ -150,10 +150,6 @@ html.intro .preloader {
 }
 .btn-round:hover::after, .btn-round:focus-visible::after { top: -25%; width: 150%; }
 .btn-round:hover span, .btn-round:focus-visible span { color: #fff; }
-/* The masked phone number is shown, not dialled: no fill on hover or tap */
-.btn-round.is-static { cursor: default; }
-.btn-round.is-static::after { content: none; }
-.btn-round.is-static:hover span, .btn-round.is-static:active span { color: inherit; }
 .btn-circle {
   width: clamp(130px, 14vw, 180px); height: clamp(130px, 14vw, 180px); border-radius: 50%;
   border: 0; padding: 0; background: var(--dark-2); color: #fff; font-weight: 300; font-size: clamp(15px, 1.6vw, 20px);
@@ -314,10 +310,13 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .timeline::before { content: ""; position: absolute; left: clamp(10px, 2vw, 30px); top: 6px; bottom: 6px; width: 2px; background: #e4e4e4; }
 .js .timeline::before { display: none; }
 /* With JS: a curved path through numbered markers, drawn as you scroll; each marker jumps to its card */
-.timeline-path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The thread runs behind text and cards, down past the timeline into the achievements below */
+.timeline-path { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .timeline-path path { fill: none; stroke-width: 2; stroke-linecap: round; }
 .timeline-path .track { stroke: #d9d9d9; stroke-dasharray: 2 8; }
 .timeline-path .line { stroke: var(--red); }
+.timeline-path .tip { fill: #fff; stroke: #cfcfcf; stroke-width: 1.6; transition: fill .4s, stroke .4s; }
+.timeline-path .tip.is-reached { fill: var(--red); stroke: var(--red); }
 .t-node {
   position: absolute; z-index: 2; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; background: #fff; border: 2px solid #d9d9d9;
@@ -354,13 +353,37 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .t-item .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .t-item .tags li { font-size: 12px; background: #f1f1f1; border-radius: 999px; padding: 3px 10px; }
 .t-item.now h3 { color: var(--red-deep); }
-/* Wide screens: cards alternate either side of the path, each tied to its marker by a short connector */
+/* Wide screens: top left, then right where the first card ends, then left again; markers sit on the inner top corners */
 .timeline.is-zigzag { padding-left: 0; }
 .timeline.is-zigzag .t-item { position: absolute; left: 0; width: calc(50% - 60px); margin: 0; }
 .timeline.is-zigzag .t-item.t-right { left: auto; right: 0; }
-.timeline.is-zigzag .t-item::after { content: ""; position: absolute; top: 37px; right: -42px; width: 42px; height: 2px; background: #e4e4e4; transition: background .35s; }
-.timeline.is-zigzag .t-item.t-right::after { right: auto; left: -42px; }
-.timeline.is-zigzag .t-item.is-reached::after { background: var(--red); }
+/* Narrow screens: full-width cards; the thread passes behind each one, in at its marker on the top edge and out at the bottom */
+.timeline.is-through { --gap: 96px; padding-left: 0; }
+.timeline.is-through .t-item { margin: 0 0 var(--gap); }
+/* Scroll zoom: JS scales each card out of its marker, so the class reveal and its transitions step aside */
+.timeline.is-zoom .t-item { opacity: 1; transform: none; transition: border-color .4s, box-shadow .4s; will-change: transform, opacity; }
+/* Typing: words and tags keep their place while invisible, so a card never changes size as it types */
+.t-word { position: relative; opacity: 0; transition: opacity .2s; }
+.t-word.on { opacity: 1; }
+.t-word.is-caret::after { content: ""; position: absolute; right: -4px; top: .12em; bottom: .08em; width: 2px; background: var(--red); }
+.t-item .points > li.t-wait::marker { color: transparent; }
+.t-unit { opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s var(--ease); }
+.t-unit.on { opacity: 1; transform: none; }
+
+/* ---------- Achievements ---------- */
+/* Placeholder cards for sports achievements; the timeline thread ends at this centred heading */
+.achievements-section { margin-top: clamp(100px, 16vh, 180px); }
+.achievements-head { text-align: center; }
+.achievements-head .eyebrow { border-bottom: 0; padding-bottom: 0; margin-bottom: 12px; }
+.achievement-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: clamp(40px, 6vh, 70px); }
+.achievement-card { aspect-ratio: 4 / 5; border-radius: 18px; background: #eeeeee; border: 1px solid #e4e4e4; }
+@media (max-width: 1179px) { .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .achievement-card { aspect-ratio: 4 / 3; } }
+@media (max-width: 640px) {
+  .achievements-section { margin-top: 56px; }
+  .timeline.is-through { --gap: 72px; }
+  .achievement-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; }
+  .achievement-card { aspect-ratio: 16 / 9; border-radius: 14px; }
+}
 
 /* ---------- Stack ---------- */
 .stack-section { margin-top: clamp(100px, 16vh, 200px); }
