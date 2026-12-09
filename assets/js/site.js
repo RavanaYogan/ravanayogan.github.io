@@ -564,26 +564,29 @@
   })();
 
   /* ---------- Timeline ---------- */
-  // Cards on a curved path: one numbered marker per card, the path draws itself as you scroll and a marker jumps to its card
+  // Cards on one thread with numbered markers, drawn as you scroll down to the achievements heading
   (function timeline() {
     var wrap = $('.timeline');
     var items = $$('.t-item');
     if (!wrap || !items.length) return;
     observeOnce(items, 'in-view', { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
+    var goal = $('.achievements-head');
 
     var NS = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(NS, 'svg');
-    var track = document.createElementNS(NS, 'path');
-    var line = document.createElementNS(NS, 'path');
-    var probe = document.createElementNS(NS, 'path');
-    svg.setAttribute('class', 'timeline-path');
+    var svgEl = function (tag, cls) {
+      var el = document.createElementNS(NS, tag);
+      if (cls) el.setAttribute('class', cls);
+      return el;
+    };
+    var svg = svgEl('svg', 'timeline-path');
+    var track = svgEl('path', 'track');
+    var line = svgEl('path', 'line');
+    var tip = svgEl('circle', 'tip');
+    var probe = svgEl('path');
     svg.setAttribute('aria-hidden', 'true');
-    track.setAttribute('class', 'track');
-    line.setAttribute('class', 'line');
     probe.setAttribute('visibility', 'hidden');
-    svg.appendChild(track);
-    svg.appendChild(line);
-    svg.appendChild(probe);
+    tip.setAttribute('r', '4');
+    [track, line, tip, probe].forEach(function (el) { svg.appendChild(el); });
     wrap.insertBefore(svg, wrap.firstChild);
 
     var HEAD = 38;  // marker height from the top of its card, level with the date line
@@ -597,21 +600,82 @@
       var index = document.createElement('span');
       index.className = 't-index';
       li.insertBefore(index, li.firstChild);
-      return { li: li, node: node, index: index, at: 0 };
+      return { li: li, node: node, index: index, at: 0, units: [], typed: false };
     });
 
+    // Below each card's headings the text types in word by word, and the tags pop in one by one, the first time the thread reaches the card
+    var animate = ScrollTrigger && !reduceMotion;
+    if (animate) cards.forEach(function (card) {
+      $$('p, .points > li, .tags > li', card.li).forEach(function (el) {
+        if (el.parentNode.classList.contains('tags')) {
+          el.classList.add('t-unit');
+          card.units.push({ el: el });
+          return;
+        }
+        var item = el.tagName === 'LI' ? el : null;
+        if (item) item.classList.add('t-wait');
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
+        while (walker.nextNode()) texts.push(walker.currentNode);
+        texts.forEach(function (text) {
+          var frag = document.createDocumentFragment();
+          text.nodeValue.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+            var word = document.createElement('span');
+            word.className = 't-word';
+            word.textContent = part;
+            frag.appendChild(word);
+            card.units.push({ el: word, item: item });
+          });
+          text.parentNode.replaceChild(frag, text);
+        });
+      });
+    });
+    var type = function (card) {
+      card.typed = true;
+      var units = card.units, step = Math.min(55, Math.max(14, 3000 / units.length)), start = null, shown = 0, caret = null;
+      var tick = function (now) {
+        if (start === null) start = now;
+        var target = Math.min(units.length, Math.floor((now - start) / step) + 1);
+        for (; shown < target; shown++) {
+          units[shown].el.classList.add('on');
+          if (units[shown].item) units[shown].item.classList.toggle('t-wait', false);
+        }
+        if (caret) caret.classList.toggle('is-caret', false);
+        caret = shown < units.length && units[shown - 1].item !== undefined ? units[shown - 1].el : null;
+        if (caret) caret.classList.add('is-caret');
+        if (shown < units.length) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
     var wide = window.matchMedia('(min-width: 1180px)');
-    var visible = [], total = 0, progress = ScrollTrigger && !reduceMotion ? 0 : 1;
+    var visible = [], samples = [], total = 0, reach = 0, progress = ScrollTrigger && !reduceMotion ? 0 : 1;
+
+    // How much of the thread lies above a given height, so its tip keeps level with the reading line
+    var lengthAt = function (y) {
+      if (!samples.length || y >= samples[samples.length - 1].y) return total;
+      if (y <= samples[0].y) return 0;
+      var lo = 0, hi = samples.length - 1;
+      while (hi - lo > 1) {
+        var mid = (lo + hi) >> 1;
+        if (samples[mid].y < y) lo = mid; else hi = mid;
+      }
+      var a = samples[lo], b = samples[hi];
+      return a.l + (b.l - a.l) * (b.y > a.y ? (y - a.y) / (b.y - a.y) : 0);
+    };
 
     var render = function () {
-      var drawn = total * progress;
+      var drawn = progress >= 1 ? total : lengthAt(progress * reach);
       line.style.strokeDashoffset = String(total - drawn);
+      tip.classList.toggle('is-reached', total > 0 && drawn >= total - 1);
       var current = null;
       visible.forEach(function (card) {
         var reached = progress > 0 && card.at <= drawn + 1;
         card.node.classList.toggle('is-reached', reached);
         card.li.classList.toggle('is-reached', reached);
         if (reached) current = card;
+        if (reached && !card.typed && card.units.length) type(card);
       });
       visible.forEach(function (card) {
         card.node.classList.toggle('is-current', card === current);
@@ -619,53 +683,80 @@
       });
     };
 
+    // One smooth bend between two points, leaving and arriving straight down
+    var segment = function (a, b) {
+      var dy = b[1] - a[1];
+      if (Math.abs(a[0] - b[0]) < 1) return ' L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1);
+      return ' C' + a[0].toFixed(1) + ' ' + (a[1] + dy * 0.5).toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + (b[1] - dy * 0.5).toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1);
+    };
+
     var layout = function () {
       visible = cards.filter(function (card) { return !card.li.hidden; });
       var zig = wide.matches;
       wrap.classList.toggle('is-zigzag', zig);
+      wrap.classList.toggle('is-through', !zig);
       cards.forEach(function (card) {
         card.node.hidden = card.li.hidden;
         card.li.style.top = '';
       });
       visible.forEach(function (card, i) {
-        card.li.classList.toggle('t-right', zig && i % 2 === 1);
+        card.li.classList.toggle('t-right', i % 2 === 1);
         card.index.innerHTML = '<b>' + pad(i + 1) + '</b> / ' + pad(visible.length);
         card.node.textContent = pad(i + 1);
         card.node.setAttribute('aria-label', 'Go to ' + pad(i + 1) + ': ' + $('h3', card.li).textContent);
       });
 
-      // Zigzag: each card starts a little below the one before it, on the other side, and clear of the card two back
-      var tops = [], bottom = 0;
+      // Wide screens: the next card starts where the one before ends, on the other side, and never above the card two back
+      var boxes = [], bottom = 0;
       visible.forEach(function (card, i) {
         var top = card.li.offsetTop;
         if (zig) {
-          top = i === 0 ? 0 : Math.max(tops[i - 1] + 160, i > 1 ? tops[i - 2] + visible[i - 2].li.offsetHeight + 48 : 0);
+          top = i === 0 ? 0 : boxes[i - 1].bottom - 40;
+          if (i > 1) top = Math.max(top, boxes[i - 2].bottom + 40);
           card.li.style.top = top + 'px';
         }
-        tops.push(top);
-        bottom = Math.max(bottom, top + card.li.offsetHeight);
+        var box = { top: top, bottom: top + card.li.offsetHeight, left: card.li.offsetLeft, right: card.li.offsetLeft + card.li.offsetWidth };
+        boxes.push(box);
+        bottom = Math.max(bottom, box.bottom);
       });
       wrap.style.height = zig ? bottom + 'px' : '';
+
       if (!visible.length) {
         track.setAttribute('d', '');
         line.setAttribute('d', '');
-        total = 0;
+        tip.style.display = 'none';
+        samples = [];
+        total = reach = 0;
         return;
       }
 
-      // The path waves down the gap between the cards (or along the rail on narrow screens), one bend about every 200px
-      var x = zig ? wrap.clientWidth / 2 : parseFloat(getComputedStyle(wrap).paddingLeft) / 2;
-      var depth = zig ? 42 : Math.max(3, x - 5);  // how far a bend reaches from the centre line, clear of the cards
-      var points = tops.map(function (top) { return top + HEAD; }).concat(bottom);
-      var d = 'M' + x + ' ' + points[0];
-      var lengths = [0], side = 1;
+      // Markers sit on the inner top corners on wide screens, or on the top edges on narrow ones, where the thread goes in behind the card
+      var points = [], nodeAt = [];
+      visible.forEach(function (card, i) {
+        var box = boxes[i], right = i % 2 === 1;
+        var x = zig ? (right ? box.left - 14 : box.right + 14) : box.left + (box.right - box.left) * (right ? 0.3 : 0.7);
+        var y = zig ? box.top + HEAD : box.top;
+        card.node.style.left = x + 'px';
+        card.node.style.top = y + 'px';
+        card.li.style.transformOrigin = zig ? (right ? '0 ' : '100% ') + HEAD + 'px' : (right ? '30%' : '70%') + ' 0';
+        nodeAt.push(points.length);
+        points.push([x, y]);
+        if (!zig) points.push([x, box.bottom]);
+      });
+
+      // The thread ends just above the centred achievements heading
+      var base = wrap.getBoundingClientRect();
+      if (goal) {
+        var head = goal.getBoundingClientRect();
+        reach = head.top - base.top;
+        points.push([head.left - base.left + head.width / 2, reach - 16]);
+      } else {
+        reach = wrap.offsetHeight;
+      }
+
+      var d = 'M' + points[0][0].toFixed(1) + ' ' + points[0][1].toFixed(1), lengths = [0];
       for (var k = 1; k < points.length; k++) {
-        var from = points[k - 1], span = points[k] - from;
-        var waves = Math.max(1, Math.round(span / 200)), step = span / waves;
-        for (var n = 0; n < waves; n++, side = -side) {
-          var y0 = from + step * n, bend = side * Math.min(depth, step * 0.3) / 0.75;
-          d += ' C' + (x + bend).toFixed(1) + ' ' + (y0 + step * 0.3).toFixed(1) + ' ' + (x + bend).toFixed(1) + ' ' + (y0 + step * 0.7).toFixed(1) + ' ' + x + ' ' + (y0 + step).toFixed(1);
-        }
+        d += segment(points[k - 1], points[k]);
         probe.setAttribute('d', d);
         lengths.push(probe.getTotalLength());
       }
@@ -673,11 +764,19 @@
       line.setAttribute('d', d);
       total = lengths[lengths.length - 1];
       line.style.strokeDasharray = total + ' ' + total;
-      visible.forEach(function (card, i) {
-        card.at = lengths[i];
-        card.node.style.left = x + 'px';
-        card.node.style.top = points[i] + 'px';
-      });
+      visible.forEach(function (card, i) { card.at = lengths[nodeAt[i]]; });
+      var end = points[points.length - 1];
+      tip.style.display = goal ? '' : 'none';
+      tip.setAttribute('cx', end[0].toFixed(1));
+      tip.setAttribute('cy', end[1].toFixed(1));
+
+      // The thread only ever heads down, so sampling it once maps any height to the length drawn so far
+      samples = [];
+      var count = Math.max(2, Math.ceil(total / 6));
+      for (var s = 0; s <= count; s++) {
+        var l = total * s / count;
+        samples.push({ l: l, y: probe.getPointAtLength(l).y });
+      }
     };
 
     var queued = false;
@@ -715,12 +814,21 @@
       });
     });
 
-    if (ScrollTrigger && !reduceMotion) {
+    // The tip follows a line 60% down the screen, from the top of the timeline to the achievements heading
+    if (animate) {
+      // Each card zooms out of its marker as it scrolls up to that line
+      wrap.classList.add('is-zoom');
+      cards.forEach(function (card) {
+        gsap.fromTo(card.li, { scale: 0.82, opacity: 0.35 }, {
+          scale: 1, opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: card.li, start: 'top bottom', end: 'top 60%', scrub: 0.5 }
+        });
+      });
       var state = { p: 0 };
       gsap.to(state, {
         p: 1, ease: 'none',
         onUpdate: function () { progress = state.p; render(); },
-        scrollTrigger: { trigger: wrap, start: 'top 65%', end: 'bottom 65%', scrub: 0.6 }
+        scrollTrigger: { trigger: wrap, start: 'top 60%', endTrigger: goal || wrap, end: goal ? 'top 60%' : 'bottom 60%', scrub: 0.6 }
       });
     }
   })();
