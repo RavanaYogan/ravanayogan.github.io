@@ -17,8 +17,6 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
   /* ---------- Preloader ---------- */
-  var landingInner = $$('.landing-inner, .hero-copy');
-  var heroLayers = $$('.hero-layer');
   // Hero effects that would compete with the curtain lift wait for this, sent once every intro tween has finished
   var introEnded = false;
   var endIntro = function () {
@@ -38,15 +36,10 @@
     var FIRST = 1100, STEP = 330, HOLD = 500;
     var total = FIRST + STEP * (words.length - 1) + HOLD;
     var wordEl = $('#preloader-word');
-    var path = $('path', pre);
-    var w = window.innerWidth, h = window.innerHeight;
-    var initialPath = 'M0 0 L' + w + ' 0 L' + w + ' ' + h + ' Q' + (w / 2) + ' ' + (h + 300) + ' 0 ' + h + ' L0 0';
-    var targetPath = 'M0 0 L' + w + ' 0 L' + w + ' ' + h + ' Q' + (w / 2) + ' ' + h + ' 0 ' + h + ' L0 0';
-    path.setAttribute('d', initialPath);
-    gsap.set(landingInner, { y: 300 });
-    // Zooming the two full-screen photo layers is costly on phones: desktop only
-    var zoomLayers = window.matchMedia('(min-width: 901px)').matches ? heroLayers : [];
-    if (zoomLayers.length) gsap.set(zoomLayers, { scale: 1.08 });
+    // The curtain matches the visible screen (100vh is taller than it on phones), so its curved edge starts right at the bottom
+    pre.style.height = window.innerHeight + 'px';
+    // The photos zoom out only on desktop (see site.css), so the intro ends when that zoom does
+    var zoom = window.matchMedia('(min-width: 901px)').matches;
 
     // Lay out every word once, invisibly, so each script's font is loaded before its turn (no stall mid-sequence)
     var fontWarm = document.createElement('span');
@@ -72,17 +65,29 @@
       opened = true;
       html.classList.remove('locked');
       window.scrollTo(0, 0);
-      gsap.to(path, { attr: { d: targetPath }, duration: 1.6, ease: 'power3.inOut', delay: 0.3 });
-      gsap.to(pre, {
-        y: -h, duration: 1.4, ease: 'power3.inOut', delay: 0.4,
-        onComplete: function () {
-          pre.remove();
-          html.classList.remove('intro');
-          try { sessionStorage.setItem('introPlayed', '1'); } catch (e) {}
-        }
-      });
-      gsap.to(landingInner, { y: 0, duration: 1.1, ease: 'power2.out', delay: 0.8, onComplete: zoomLayers.length ? null : endIntro });
-      if (zoomLayers.length) gsap.to(zoomLayers, { scale: 1, duration: 2.2, ease: 'power3.out', delay: 0.6, onComplete: endIntro });
+      // The lift runs as CSS transitions on the compositor, so a busy main thread on a phone cannot stall it mid-way
+      html.classList.add('intro-out');
+      var lifted = false;
+      var finishLift = function () {
+        if (lifted) return;
+        lifted = true;
+        pre.remove();
+        html.classList.remove('intro');
+        try { sessionStorage.setItem('introPlayed', '1'); } catch (e) {}
+      };
+      pre.addEventListener('transitionend', function (e) { if (e.target === pre) finishLift(); });
+      setTimeout(finishLift, 2400);
+      // The intro is over when the last transition ends: the photo zoom on desktop, the copy rising on phones
+      var last = $(zoom ? '.hero-layer' : '.landing-inner');
+      var settled = false;
+      var settle = function () {
+        if (settled) return;
+        settled = true;
+        html.classList.remove('intro-out');
+        endIntro();
+      };
+      if (last) last.addEventListener('transitionend', function (e) { if (e.target === last) settle(); });
+      setTimeout(settle, zoom ? 3400 : 2500);
     };
     // Open after the word sequence, once the photos are decoded (never more than 1.5s late)
     setTimeout(function () {
@@ -559,10 +564,143 @@
   })();
 
   /* ---------- Timeline ---------- */
+  // Cards on a curved path: one numbered marker per card, the path draws itself as you scroll and a marker jumps to its card
   (function timeline() {
+    var wrap = $('.timeline');
     var items = $$('.t-item');
-    if (!items.length) return;
+    if (!wrap || !items.length) return;
     observeOnce(items, 'in-view', { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    var track = document.createElementNS(NS, 'path');
+    var line = document.createElementNS(NS, 'path');
+    var probe = document.createElementNS(NS, 'path');
+    svg.setAttribute('class', 'timeline-path');
+    svg.setAttribute('aria-hidden', 'true');
+    track.setAttribute('class', 'track');
+    line.setAttribute('class', 'line');
+    probe.setAttribute('visibility', 'hidden');
+    svg.appendChild(track);
+    svg.appendChild(line);
+    svg.appendChild(probe);
+    wrap.insertBefore(svg, wrap.firstChild);
+
+    var HEAD = 38;  // marker height from the top of its card, level with the date line
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var cards = items.map(function (li) {
+      var node = document.createElement('button');
+      node.type = 'button';
+      node.className = 't-node';
+      node.addEventListener('click', function () { li.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); });
+      wrap.appendChild(node);
+      var index = document.createElement('span');
+      index.className = 't-index';
+      li.insertBefore(index, li.firstChild);
+      return { li: li, node: node, index: index, at: 0 };
+    });
+
+    var wide = window.matchMedia('(min-width: 1180px)');
+    var visible = [], total = 0, progress = ScrollTrigger && !reduceMotion ? 0 : 1;
+
+    var render = function () {
+      var drawn = total * progress;
+      line.style.strokeDashoffset = String(total - drawn);
+      var current = null;
+      visible.forEach(function (card) {
+        var reached = progress > 0 && card.at <= drawn + 1;
+        card.node.classList.toggle('is-reached', reached);
+        card.li.classList.toggle('is-reached', reached);
+        if (reached) current = card;
+      });
+      visible.forEach(function (card) {
+        card.node.classList.toggle('is-current', card === current);
+        card.li.classList.toggle('is-current', card === current);
+      });
+    };
+
+    var layout = function () {
+      visible = cards.filter(function (card) { return !card.li.hidden; });
+      var zig = wide.matches;
+      wrap.classList.toggle('is-zigzag', zig);
+      cards.forEach(function (card) {
+        card.node.hidden = card.li.hidden;
+        card.li.style.top = '';
+      });
+      visible.forEach(function (card, i) {
+        card.li.classList.toggle('t-right', zig && i % 2 === 1);
+        card.index.innerHTML = '<b>' + pad(i + 1) + '</b> / ' + pad(visible.length);
+        card.node.textContent = pad(i + 1);
+        card.node.setAttribute('aria-label', 'Go to ' + pad(i + 1) + ': ' + $('h3', card.li).textContent);
+      });
+
+      // Zigzag: each card starts a little below the one before it, on the other side, and clear of the card two back
+      var tops = [], bottom = 0;
+      visible.forEach(function (card, i) {
+        var top = card.li.offsetTop;
+        if (zig) {
+          top = i === 0 ? 0 : Math.max(tops[i - 1] + 160, i > 1 ? tops[i - 2] + visible[i - 2].li.offsetHeight + 48 : 0);
+          card.li.style.top = top + 'px';
+        }
+        tops.push(top);
+        bottom = Math.max(bottom, top + card.li.offsetHeight);
+      });
+      wrap.style.height = zig ? bottom + 'px' : '';
+      if (!visible.length) {
+        track.setAttribute('d', '');
+        line.setAttribute('d', '');
+        total = 0;
+        return;
+      }
+
+      // The path waves down the gap between the cards (or along the rail on narrow screens), one bend about every 200px
+      var x = zig ? wrap.clientWidth / 2 : parseFloat(getComputedStyle(wrap).paddingLeft) / 2;
+      var depth = zig ? 42 : Math.max(3, x - 5);  // how far a bend reaches from the centre line, clear of the cards
+      var points = tops.map(function (top) { return top + HEAD; }).concat(bottom);
+      var d = 'M' + x + ' ' + points[0];
+      var lengths = [0], side = 1;
+      for (var k = 1; k < points.length; k++) {
+        var from = points[k - 1], span = points[k] - from;
+        var waves = Math.max(1, Math.round(span / 200)), step = span / waves;
+        for (var n = 0; n < waves; n++, side = -side) {
+          var y0 = from + step * n, bend = side * Math.min(depth, step * 0.3) / 0.75;
+          d += ' C' + (x + bend).toFixed(1) + ' ' + (y0 + step * 0.3).toFixed(1) + ' ' + (x + bend).toFixed(1) + ' ' + (y0 + step * 0.7).toFixed(1) + ' ' + x + ' ' + (y0 + step).toFixed(1);
+        }
+        probe.setAttribute('d', d);
+        lengths.push(probe.getTotalLength());
+      }
+      track.setAttribute('d', d);
+      line.setAttribute('d', d);
+      total = lengths[lengths.length - 1];
+      line.style.strokeDasharray = total + ' ' + total;
+      visible.forEach(function (card, i) {
+        card.at = lengths[i];
+        card.node.style.left = x + 'px';
+        card.node.style.top = points[i] + 'px';
+      });
+    };
+
+    var queued = false;
+    var relayout = function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        layout();
+        render();
+        if (ScrollTrigger) ScrollTrigger.refresh();
+      });
+    };
+    layout();
+    render();
+    if ('ResizeObserver' in window) {
+      var watcher = new ResizeObserver(relayout);
+      watcher.observe(wrap);
+      items.forEach(function (li) { watcher.observe(li); });
+    } else {
+      window.addEventListener('resize', relayout);
+    }
+
     var filters = $$('.filter');
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -573,16 +711,17 @@
           li.hidden = !show;
           if (show) li.classList.add('in-view');
         });
-        if (ScrollTrigger) ScrollTrigger.refresh();
+        relayout();
       });
     });
+
     if (ScrollTrigger && !reduceMotion) {
-      gsap.to('.timeline-progress', {
-        scaleY: 1, ease: 'none',
-        scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 70%', scrub: true }
+      var state = { p: 0 };
+      gsap.to(state, {
+        p: 1, ease: 'none',
+        onUpdate: function () { progress = state.p; render(); },
+        scrollTrigger: { trigger: wrap, start: 'top 65%', end: 'bottom 65%', scrub: 0.6 }
       });
-    } else {
-      gsap.set('.timeline-progress', { scaleY: 1 });
     }
   })();
 
