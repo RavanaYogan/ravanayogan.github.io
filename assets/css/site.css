@@ -507,9 +507,10 @@ html:not(.js) .reveal .mask > span { transform: none; }
   display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; color: #fff;
   -webkit-tap-highlight-color: transparent;
 }
-.to-top svg { transform: scale(2) rotate(-135deg); transition: transform .35s var(--ease); }
+/* Up, leaning a little to the right */
+.to-top svg { transform: scale(2) rotate(-115deg); transition: transform .35s var(--ease); }
 #top:focus { outline: none; }
-.to-top:hover svg, .to-top:focus-visible svg { transform: translateY(-5px) scale(2) rotate(-135deg); }
+.to-top:hover svg, .to-top:focus-visible svg { transform: translate(2px, -5px) scale(2) rotate(-115deg); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 20px; margin: clamp(60px, 10vh, 100px) var(--pad) 0; }
 .contact-links .btn-round { --fill: #455ce9; }
 /* Pages on the left, social icons on the right, the version line underneath */
