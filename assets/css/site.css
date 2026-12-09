@@ -160,6 +160,10 @@ html.intro .preloader {
 /* Three layers: misty hills (bg), marquee, rider cut-out (fg). Both images share size and crop so the rider lines up exactly. */
 .hero-layer, .hero-layer img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-layer img { object-fit: cover; object-position: 38% 50%; }
+/* Forest grade: deeper greens and a touch of warmth, on both layers so the rider still matches the hills */
+.hero-layer img { filter: sepia(.12) saturate(1.28) hue-rotate(-6deg) contrast(1.06) brightness(.94); }
+/* Kept on their own layers so the filtered photos are not repainted when the blend-mode cursor grows over them */
+@media (min-width: 901px) { .hero-layer { will-change: transform; } }
 @media (max-aspect-ratio: 1/1) { .hero-layer img { object-position: 50% 50%; } }
 .hero-bg { z-index: 0; }
 /* Darkens only the hills layer (sits under the marquee and rider), heavier on the right behind the hero text */
@@ -272,7 +276,9 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .project-row h3 a { text-decoration: none; }
 .project-row h3 a::after { content: ""; position: absolute; inset: 0; }
 .project-row .sub-links { position: relative; z-index: 1; display: flex; gap: 14px; grid-column: 1 / -1; font-size: 14px; }
-.project-row .sub-links a { text-underline-offset: 3px; }
+.project-row .sub-links a { text-underline-offset: 3px; transition: color .2s; }
+.page-projects .project-row .sub-links a:hover, .page-projects .project-row .sub-links a:focus-visible { color: var(--red); }
+.page-projects .project-row:has(.sub-links a:hover) { opacity: 1; }
 
 .modal-container {
   position: fixed; top: 50%; left: 50%; z-index: 3; width: 280px; height: 240px; overflow: hidden;
@@ -387,9 +393,73 @@ html:not(.js) .reveal .mask > span { transform: none; }
 
 /* ---------- Stack ---------- */
 .stack-section { margin-top: clamp(100px, 16vh, 200px); }
-.stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(24px, 3vw, 40px); margin-top: 40px; }
-.stack-group h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; font-weight: 400; }
-.stack-group ul { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Topics sit scattered along the top as glassy gem-coloured buttons (--gem per topic in projects/index.html); the open topic's stack fills the stage below, joined to it by glowing branches (site.js) */
+.stack-grid {
+  --zone: 290px; position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+  gap: 22px clamp(18px, 3vw, 46px); margin-top: 40px; padding: 24px 0 var(--zone);
+}
+.stack-hint { position: absolute; left: 0; right: 0; bottom: calc(var(--zone) / 2 - .8em); margin: 0; text-align: center; font-weight: 300; color: var(--muted); transition: opacity .4s; }
+.stack-grid.has-open .stack-hint { opacity: 0; }
+.stack-group h3 { margin: 0; font: inherit; }
+.stack-topic {
+  position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--gem) 28%, transparent); border-radius: 999px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gem) 12%, transparent), color-mix(in srgb, var(--gem) 4%, transparent));
+  color: color-mix(in srgb, var(--gem) 45%, rgba(20, 21, 22, .6)); font-size: clamp(16px, 1.45vw, 21px); font-weight: 400;
+  transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
+  transition: transform .6s var(--ease), color .3s, border-color .3s, box-shadow .5s, opacity .3s;
+}
+/* The lit gem fill fades in over the glass one (gradients cannot transition, they would snap) */
+.stack-topic::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(120% 160% at 20% 30%, color-mix(in srgb, var(--gem) 70%, #fff), var(--gem) 45%, color-mix(in srgb, var(--gem) 55%, #000));
+}
+.stack-topic:hover::before, .stack-topic:focus-visible::before, .stack-group.is-open .stack-topic::before { opacity: 1; }
+/* Each topic's icon sits in a round stone of its gem colour */
+.stack-icon {
+  flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--gem) 35%, #fff), var(--gem) 58%, color-mix(in srgb, var(--gem) 60%, #000));
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .25), 0 2px 8px -2px var(--gem); opacity: .8; transition: opacity .3s, transform .6s var(--ease), box-shadow .3s;
+}
+.stack-icon svg { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.stack-topic:hover, .stack-topic:focus-visible, .stack-group.is-open .stack-topic {
+  color: #fff; border-color: color-mix(in srgb, var(--gem) 80%, #000); transform: translateY(var(--y, 0)) rotate(0deg) scale(1.06);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gem) 14%, transparent), 0 12px 44px -8px var(--gem);
+}
+.stack-topic:hover .stack-icon, .stack-topic:focus-visible .stack-icon, .stack-group.is-open .stack-icon {
+  opacity: 1; transform: rotate(-10deg) scale(1.1); box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .25), 0 0 0 1.5px rgba(255, 255, 255, .7);
+}
+.stack-grid.has-open .stack-group:not(.is-open) .stack-topic:not(:hover) { opacity: .55; }
+.stack-group ul {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: var(--zone); padding: 0 4%;
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px 16px; visibility: hidden; transition: visibility 0s .4s;
+}
+.stack-group.is-open ul { visibility: visible; transition: none; }
+.stack-group li { opacity: 0; transform: translate(var(--fx, 0px), -22px) scale(.8); transition: opacity .3s, transform .3s; }
+.stack-group li:nth-child(3n+2) { margin-top: 26px; }
+.stack-group li:nth-child(4n) { margin-top: -14px; }
+/* Arc layout (wide stages): site.js places every chip on nested arcs under the topics */
+.stack-grid.is-arc { --zone: 330px; }
+.stack-grid.is-arc .stack-group ul { display: block; padding: 0; }
+.stack-grid.is-arc .stack-group li { position: absolute; margin: 0; white-space: nowrap; }
+.stack-group.is-open li { opacity: 1; transform: none; transition: opacity .5s calc(var(--i, 0) * 45ms + 220ms), transform .7s cubic-bezier(.25, 1, .5, 1) calc(var(--i, 0) * 45ms + 220ms); }
+.stack-group li { --tone: var(--gem); }
+.stack-group.is-open .tech { background: #fff; border-color: color-mix(in srgb, var(--tone) 50%, transparent); box-shadow: 0 6px 22px -12px var(--tone); }
+.stack-group.is-open .tech:hover { border-color: var(--tone); }
+.stack-group.is-open .tech[aria-pressed="true"] { background: var(--tone); border-color: var(--tone); }
+.stack-branches { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.stack-branches path { fill: none; stroke-linecap: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset .75s cubic-bezier(.25, 1, .5, 1) var(--d, 0s); }
+.stack-branches .branch { stroke-width: 1.5; opacity: .85; }
+/* A soft wide stroke under each branch stands in for a glow filter, which would repaint the whole layer every frame */
+.stack-branches .glow { stroke-width: 7; opacity: .14; }
+.stack-branches .pulse { stroke-width: 2.6; stroke-dasharray: 10 var(--len); stroke-dashoffset: 0; opacity: 0; transition: opacity .3s; }
+.stack-branches.is-drawn path:not(.pulse) { stroke-dashoffset: 0; }
+.stack-branches.is-drawn .pulse { opacity: 1; transition-delay: var(--d, 0s); animation: branch-pulse 2.6s linear var(--d, 0s) infinite; }
+@keyframes branch-pulse { from { stroke-dashoffset: 10; } to { stroke-dashoffset: calc(var(--len) * -1); } }
+@media (prefers-reduced-motion: reduce) {
+  .stack-branches .pulse { display: none; }
+  .stack-branches path, .stack-group li { transition-duration: 0s !important; transition-delay: 0s !important; }
+}
 .tech {
   display: inline-flex; align-items: center; gap: 8px; border: 1px solid #ccc; border-radius: 999px;
   padding: 8px 14px; font-size: 15px; transition: background .25s, color .25s, border-color .25s;
@@ -404,8 +474,15 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* ---------- Creative (sliding images) ---------- */
 .creative { margin-top: clamp(120px, 20vh, 240px); position: relative; z-index: 1; background: #fff; }
 .creative .section { margin-bottom: clamp(40px, 7vh, 80px); }
-.slide-row { display: flex; gap: 3vw; width: 120vw; position: relative; left: -10vw; margin-bottom: 3vw; }
-.slide-card { flex: 0 0 auto; width: 25%; height: 20vw; min-height: 160px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
+.slide-row { display: flex; width: 120vw; position: relative; left: -10vw; margin-bottom: 3vw; }
+/* Moving gallery: site.js doubles each row's cards into a track that loops, rows in opposite directions, paused on hover */
+.slide-track { display: flex; width: max-content; animation: slide-loop 70s linear infinite; }
+.slide-row[data-dir="-1"] .slide-track { animation-direction: reverse; }
+.slide-row:hover .slide-track { animation-play-state: paused; }
+@keyframes slide-loop { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .slide-track { animation: none; } }
+.slide-card { flex: 0 0 auto; width: 30vw; height: 20vw; min-height: 160px; margin-right: 3vw; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
+.slide-card a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
 .slide-card img { width: 80%; height: 80%; object-fit: cover; border-radius: 4px; }
 .slide-card figcaption { position: absolute; }
 .circle-wrap { position: relative; height: 50px; margin-top: clamp(80px, 12vh, 140px); }
@@ -469,7 +546,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
   .modal-container, .view-cursor, .view-label { display: none; }
   .project-row { grid-template-columns: 1fr; }
   .project-row .meta { text-align: left; }
-  .slide-card { width: 40%; height: 32vw; }
+  .slide-card { width: 48vw; height: 32vw; }
 }
 @media (max-width: 640px) {
   .header { font-size: 14px; }
@@ -535,8 +612,8 @@ main, .creative, .contact { overflow-x: clip; }
   .circle-wrap { margin-top: 60px; }
   .circle-wrap .circle { left: -20%; width: 140%; height: 640%; box-shadow: 0 40px 40px rgba(0,0,0,.6); }
   .creative { padding-bottom: 60px; }
-  .slide-row { width: 140vw; left: -20vw; gap: 12px; margin-bottom: 12px; }
-  .slide-card { width: 46%; height: 34vw; min-height: 0; }
+  .slide-row { width: 140vw; left: -20vw; margin-bottom: 12px; }
+  .slide-card { width: 64vw; height: 34vw; min-height: 0; margin-right: 12px; }
   .contact-body { padding-top: 90px; }
   .contact-info { margin-top: 70px; }
   .contact-cta { margin-top: 30px; }
@@ -567,8 +644,14 @@ main, .creative, .contact { overflow-x: clip; }
   .t-item { margin-bottom: 22px; padding: 20px 18px; border-radius: 14px; }
   .t-node { width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 10px; }
   .t-item .role { margin-top: 16px; }
-  .stack-grid { gap: 22px; margin-top: 0; }
-  .stack-group h3 { margin-bottom: 10px; }
+  .stack-grid { --zone: 270px; gap: 12px 10px; margin-top: 0; padding-top: 10px; }
+  .stack-icon { width: 24px; height: 24px; }
+  .stack-icon svg { width: 14px; height: 14px; }
+  .stack-topic { gap: 8px; padding: 6px 14px 6px 7px; font-size: 14px; transform: translateY(calc(var(--y, 0px) * .3)) rotate(calc(var(--r, 0deg) * .4)); }
+  .stack-topic:hover, .stack-topic:focus-visible, .stack-group.is-open .stack-topic { transform: translateY(calc(var(--y, 0px) * .3)) scale(1.04); }
+  .stack-group ul { gap: 10px; padding: 0; }
+  .stack-group li:nth-child(3n+2) { margin-top: 12px; }
+  .stack-group li:nth-child(4n) { margin-top: -6px; }
   .tech { padding: 6px 11px; font-size: 13px; }
   .stack-result { margin-top: 18px; min-height: 0; }
   .project-row { padding: 22px 4px; }
