@@ -819,16 +819,6 @@
     if (!buttons.length || !result) return;
     var techOf = function (li) { return (li.dataset.tech || '').split(/\s+/); };
     var nameOf = function (li) { return li.querySelector('h3').textContent.trim(); };
-    buttons.forEach(function (btn) {
-      var key = btn.dataset.tech;
-      var n = projectItems.filter(function (li) { return techOf(li).indexOf(key) !== -1; }).length;
-      if (n) {
-        var count = document.createElement('span');
-        count.className = 'count';
-        count.textContent = n;
-        btn.appendChild(count);
-      }
-    });
     var clear = function () {
       projectItems.forEach(function (li) { li.classList.remove('is-dim', 'is-match'); });
       result.textContent = '';
@@ -841,7 +831,7 @@
         if (wasActive) return;
         btn.setAttribute('aria-pressed', 'true');
         var key = btn.dataset.tech;
-        var label = btn.firstChild.textContent.trim();
+        var label = btn.textContent.trim();
         var matches = projectItems.filter(function (li) { return techOf(li).indexOf(key) !== -1; });
         matches.forEach(openOthersFor);
         projectItems.forEach(function (li) { li.classList.add(matches.indexOf(li) === -1 ? 'is-dim' : 'is-match'); });
@@ -1155,15 +1145,43 @@
       gsap.fromTo(row, { x: 0 }, { x: (desktop ? 150 : 60) * dir, ease: 'none', scrollTrigger: { trigger: '.creative', start: 'top bottom', end: 'bottom top', scrub: true } });
     });
     if ($('.landing .hero-text')) gsap.to('.landing .hero-text', { y: -70, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.landing', start: 'top top', end: 'bottom 30%', scrub: true } });
-    // The white curve shrinks while the footer slides up from under it (phones get a shorter travel)
-    var contactEnd = desktop ? 'bottom bottom' : 'top 15%';
-    if ($('.circle-wrap')) gsap.fromTo('.circle-wrap', { height: 50 }, { height: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: contactEnd, scrub: true } });
-    if ($('.contact')) gsap.fromTo('.contact', { y: desktop ? -300 : -120 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: contactEnd, scrub: true } });
   }
+
+  /* ---------- Footer reveal ---------- */
+  // The white curve shrinks while the footer slides up from under it. Only transforms move, so the page height never
+  // changes mid-scroll, and the positions are read from the curve's wrapper, which nothing moves: animating the
+  // wrapper's height and measuring the footer while it was itself being shifted left iOS with stale positions.
+  // clamp() keeps the end reachable even when the iOS toolbar collapses and the page can scroll less far.
+  (function footerReveal() {
+    var wrap = $('.circle-wrap'), curve = $('.circle-wrap .circle'), contact = $('.contact');
+    if (!ScrollTrigger || reduceMotion || !wrap || !curve || !contact) return;
+    gsap.matchMedia().add({ desktop: '(min-width: 901px)', phone: '(max-width: 900px)' }, function (ctx) {
+      var wide = ctx.conditions.desktop;
+      gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: wrap, start: 'top bottom', end: wide ? 'max' : 'clamp(top 10%)', scrub: true, invalidateOnRefresh: true }
+      })
+        .fromTo(curve, { scaleY: 1 }, { scaleY: 0 }, 0)
+        .fromTo(contact, { y: wide ? -300 : -140 }, { y: 0 }, 0);
+    });
+  })();
+
+  /* ---------- Back to top ---------- */
+  $$('.to-top').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var top = document.getElementById('top');
+      if (!top) return;
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      // Keyboard users continue from the top of the page, not from the footer
+      if (!top.hasAttribute('tabindex')) top.setAttribute('tabindex', '-1');
+      top.focus({ preventScroll: true });
+    });
+  });
 
   /* ---------- Local time (Bangalore) ---------- */
   (function clock() {
-    var els = $$('#local-time, #local-time-page');
+    var els = $$('#local-time-page');
     if (!els.length || !window.Intl) return;
     var fmt = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
     var tick = function () { var t = fmt.format(new Date()) + ' IST'; els.forEach(function (el) { el.textContent = t; }); };
