@@ -415,11 +415,12 @@
 
   <section class="section stack-section" id="stack" aria-labelledby="stack-title">
     <div class="section-inner">
-      <h2 class="eyebrow" id="stack-title">Filter by tech stack</h2>
+      <h2 class="eyebrow" id="stack-title">Tech stack</h2>
       <div class="stack-grid">
-        <div class="stack-group">
-          <h3>AI &amp; machine learning</h3>
-          <ul>
+        <p class="stack-hint">Hover a topic to see its stack, then pick one to highlight the projects that use it.</p>
+        <div class="stack-group" style="--r:-4deg;--y:-10px;--gem:#8b5cf6">
+          <h3><button class="stack-topic" type="button" aria-expanded="false" aria-controls="stack-ai"><span class="stack-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>AI &amp; machine learning</button></h3>
+          <ul id="stack-ai">
             <li><button class="tech" type="button" data-tech="llm" aria-pressed="false">LLMs</button></li>
             <li><button class="tech" type="button" data-tech="crewai" aria-pressed="false">CrewAI</button></li>
             <li><button class="tech" type="button" data-tech="ollama" aria-pressed="false">Ollama</button></li>
@@ -432,9 +433,9 @@
             <li><button class="tech" type="button" data-tech="ocr" aria-pressed="false">OCR</button></li>
           </ul>
         </div>
-        <div class="stack-group">
-          <h3>Data</h3>
-          <ul>
+        <div class="stack-group" style="--r:3deg;--y:16px;--gem:#2f7cf6">
+          <h3><button class="stack-topic" type="button" aria-expanded="false" aria-controls="stack-data"><span class="stack-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg></span>Data</button></h3>
+          <ul id="stack-data">
             <li><button class="tech" type="button" data-tech="python" aria-pressed="false">Python</button></li>
             <li><button class="tech" type="button" data-tech="pandas" aria-pressed="false">pandas</button></li>
             <li><button class="tech" type="button" data-tech="numpy" aria-pressed="false">NumPy</button></li>
@@ -444,9 +445,9 @@
             <li><button class="tech" type="button" data-tech="sqlite" aria-pressed="false">SQLite</button></li>
           </ul>
         </div>
-        <div class="stack-group">
-          <h3>Web, mobile &amp; backend</h3>
-          <ul>
+        <div class="stack-group" style="--r:-2deg;--y:-4px;--gem:#16a34a">
+          <h3><button class="stack-topic" type="button" aria-expanded="false" aria-controls="stack-web"><span class="stack-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 4.5l-3 15"/></svg></span>Web, mobile &amp; backend</button></h3>
+          <ul id="stack-web">
             <li><button class="tech" type="button" data-tech="typescript" aria-pressed="false">TypeScript</button></li>
             <li><button class="tech" type="button" data-tech="javascript" aria-pressed="false">JavaScript</button></li>
             <li><button class="tech" type="button" data-tech="nextjs" aria-pressed="false">Next.js</button></li>
@@ -457,18 +458,18 @@
             <li><button class="tech" type="button" data-tech="html-css" aria-pressed="false">HTML &amp; CSS</button></li>
           </ul>
         </div>
-        <div class="stack-group">
-          <h3>Desktop &amp; design</h3>
-          <ul>
+        <div class="stack-group" style="--r:5deg;--y:20px;--gem:#f08c00">
+          <h3><button class="stack-topic" type="button" aria-expanded="false" aria-controls="stack-desktop"><span class="stack-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8.5 20h7M12 16v4"/><path d="M9 12.5l4.5-4.5 1.5 1.5-4.5 4.5H9z"/></svg></span>Desktop &amp; design</button></h3>
+          <ul id="stack-desktop">
             <li><button class="tech" type="button" data-tech="gjs" aria-pressed="false">GNOME Shell (GJS)</button></li>
             <li><button class="tech" type="button" data-tech="csharp" aria-pressed="false">C#</button></li>
             <li><button class="tech" type="button" data-tech="wpf" aria-pressed="false">WPF</button></li>
             <li><button class="tech" type="button" data-tech="figma" aria-pressed="false">Figma</button></li>
           </ul>
         </div>
-        <div class="stack-group">
-          <h3>Used at work</h3>
-          <ul>
+        <div class="stack-group" style="--r:-3deg;--y:2px;--gem:#e23636">
+          <h3><button class="stack-topic" type="button" aria-expanded="false" aria-controls="stack-work"><span class="stack-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="1.5"/><path d="M8.5 8V5.5h7V8"/><path d="M3 13h18"/></svg></span>Used at work</button></h3>
+          <ul id="stack-work">
             <li><button class="tech" type="button" data-tech="langgraph" data-note="LangGraph runs the agent stages of the production document AI platform at SMI Tech Solutions." aria-pressed="false">LangGraph</button></li>
             <li><button class="tech" type="button" data-tech="vllm" data-note="vLLM serves self-hosted LLMs and vision-language models for document and handwriting extraction at SMI Tech Solutions." aria-pressed="false">vLLM</button></li>
             <li><button class="tech" type="button" data-tech="vlm-ocr" data-note="InternVL, Qwen, TrOCR and other OCR models power the handwritten form extraction engine at SMI Tech Solutions." aria-pressed="false">VLMs &amp; OCR models</button></li>

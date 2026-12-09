@@ -605,6 +605,213 @@
     openFromHash();
   }
 
+  /* ---------- Tech stack stage ---------- */
+  // Hovering (or tapping) a topic opens its stack below it; glowing branches grow from the topic to each technology
+  (function stackStage() {
+    var grid = $('.stack-grid');
+    if (!grid) return;
+    var groups = $$('.stack-group', grid);
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'stack-branches');
+    svg.setAttribute('aria-hidden', 'true');
+    grid.insertBefore(svg, grid.firstChild);
+    var openGroup = null, closeTimer = 0;
+    // Every branch leaves in the topic's gem colour and arrives in its own, which its technology chip takes on
+    var TONES = ['#8b5cf6', '#2f7cf6', '#06b6d4', '#16a34a', '#eab308', '#f08c00', '#e23636', '#ec4899'];
+
+    var node = function (tag, attrs) {
+      var el = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (name) { el.setAttribute(name, attrs[name]); });
+      return el;
+    };
+    var addPath = function (d, cls, delay) {
+      var path = node('path', { d: d, 'class': cls });
+      // The length is only known once the path is in the page; set it with transitions off, or the line flashes whole first
+      path.style.transition = 'none';
+      svg.appendChild(path);
+      path.style.setProperty('--len', Math.ceil(path.getTotalLength()) + 'px');
+      path.style.setProperty('--d', delay + 's');
+      getComputedStyle(path).strokeDashoffset;
+      path.style.transition = '';
+      return path;
+    };
+
+    // Settled position of a topic's lower edge: unrotated, lifted by its --y (a third of it on phones), scaled 1.06
+    var topicBase = function (group, small) {
+      var topic = $('.stack-topic', group);
+      var lift = (parseFloat(getComputedStyle(group).getPropertyValue('--y')) || 0) * (small ? 0.3 : 1);
+      return { x: topic.offsetLeft + topic.offsetWidth / 2, y: topic.offsetTop + topic.offsetHeight * (small ? 1.02 : 1.03) + lift - 2 };
+    };
+    var overlaps = function (a, b) {
+      return a.x - a.w / 2 - 14 < b.x + b.w / 2 && b.x - b.w / 2 - 14 < a.x + a.w / 2 &&
+        a.y - a.h / 2 - 10 < b.y + b.h / 2 && b.y - b.h / 2 - 10 < a.y + a.h / 2;
+    };
+    // Wide stages lay the stack out on nested arcs below the topics, chips spread evenly along each arc and never touching
+    var arcLayout = function (boxes, sx, top) {
+      var W = grid.clientWidth, bottom = grid.clientHeight - 6;
+      var cx = W / 2 + (sx - W / 2) * 0.12;
+      var rxMax = Math.min(cx, W - cx) - 70;
+      var ryMax = bottom - boxes[0].h / 2 - top;
+      var arcSpots = function (rx, ry) {
+        var spots = [];
+        for (var k = 0; k <= 200; k++) {
+          var angle = (164 - 148 * k / 200) * Math.PI / 180;
+          spots.push({ x: cx + rx * Math.cos(angle), y: top + ry * Math.sin(angle) });
+        }
+        return spots;
+      };
+      // Chips from..to on one arc, each at its target spot or the first clear one after it; null if they run off the end
+      var placeRing = function (spots, from, to, placed, target) {
+        var ring = [], prev = -1;
+        for (var i = from; i < to; i++) {
+          var box = boxes[i], found = -1;
+          for (var j = Math.max(prev + 1, target(i - from)); j < spots.length; j++) {
+            var trial = { x: spots[j].x, y: spots[j].y, w: box.w, h: box.h };
+            if (!ring.concat(placed).some(function (other) { return overlaps(trial, other); })) { found = j; break; }
+          }
+          if (found < 0) return null;
+          ring.push({ x: spots[found].x, y: spots[found].y, w: box.w, h: box.h });
+          prev = found;
+        }
+        ring.lastSpot = prev;
+        return ring;
+      };
+      // Packed tight, slid as far along the arc as keeps the free space before and after it about even
+      var placeCentred = function (spots, from, to, placed) {
+        var best = null;
+        for (var shift = 0; shift < spots.length; shift += 4) {
+          var ring = placeRing(spots, from, to, placed, function (k) { return k ? 0 : shift; });
+          if (!ring || spots.length - 1 - ring.lastSpot < shift) break;
+          best = ring;
+        }
+        return best;
+      };
+      for (var rings = 1; rings <= 4; rings++) {
+        var placed = [], next = 0;
+        for (var r = 0; r < rings && next < boxes.length; r++) {
+          var frac = rings === 1 ? 1 : r / (rings - 1);
+          var spots = arcSpots(rxMax * (0.7 + 0.3 * frac), ryMax * (rings === 1 ? 0.8 : 0.55 + 0.45 * frac));
+          var last = r === rings - 1;
+          // How many fit packed tight decides this arc's share; the last arc takes whatever is left
+          var count = boxes.length - next;
+          if (!last) {
+            while (count > 0 && !placeRing(spots, next, next + count, placed, function () { return 0; })) count--;
+            count = Math.min(count, Math.ceil((boxes.length - next) / (rings - r)) + 1);
+          }
+          var span = spots.length - 1;
+          var ring = placeRing(spots, next, next + count, placed, function (k) { return count > 1 ? Math.round(k * span / (count - 1)) : Math.round(span / 2); }) ||
+            placeCentred(spots, next, next + count, placed);
+          if (!ring) break;
+          placed = placed.concat(ring);
+          next += count;
+        }
+        if (next === boxes.length) return placed;
+      }
+      return null;
+    };
+
+    // Wide stages use the arc layout (and its taller stage), set up front so the stage does not jump on the first hover
+    var setMode = function () { grid.classList.toggle('is-arc', grid.clientWidth >= 700); };
+    setMode();
+    var drawToken = 0;
+    var draw = function () {
+      var token = ++drawToken;
+      svg.classList.remove('is-drawn');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      if (!openGroup) return;
+      var gem = getComputedStyle(openGroup).getPropertyValue('--gem').trim();
+      var defs = node('defs', {});
+      svg.appendChild(defs);
+      var toneStart = TONES.indexOf(gem) + 1;
+      var small = window.matchMedia('(max-width: 640px)').matches;
+      var start = topicBase(openGroup, small);
+      var sx = start.x, sy = start.y;
+      var list = $('ul', openGroup);
+      var items = $$('li', list);
+      setMode();
+      var spots = null;
+      if (grid.classList.contains('is-arc')) {
+        var top = Math.max.apply(null, groups.map(function (group) { return topicBase(group, small).y; })) + 8;
+        spots = arcLayout(items.map(function (li) { return { w: li.offsetWidth, h: li.offsetHeight }; }), sx, top);
+        if (!spots) grid.classList.remove('is-arc');
+      }
+      items.forEach(function (li, i) {
+        li.style.setProperty('--i', i);
+        var tone = TONES[(toneStart + i) % TONES.length];
+        li.style.setProperty('--tone', tone);
+        var ex, ey;
+        if (spots) {
+          li.style.left = (spots[i].x - spots[i].w / 2 - list.offsetLeft) + 'px';
+          li.style.top = (spots[i].y - spots[i].h / 2 - list.offsetTop) + 'px';
+          // Chips fly out from the topic's side of the stage
+          li.style.setProperty('--fx', ((sx - spots[i].x) * 0.25) + 'px');
+          ex = spots[i].x;
+          ey = spots[i].y - spots[i].h / 2;
+        } else {
+          li.style.left = li.style.top = '';
+          li.style.removeProperty('--fx');
+          // offsetLeft/Top ignore the chips' entry transform, so the branch ends where the chip settles
+          ex = list.offsetLeft + li.offsetLeft + li.offsetWidth / 2;
+          ey = list.offsetTop + li.offsetTop;
+        }
+        var drop = Math.max(ey - sy, 40);
+        var sway = (ex - sx) * 0.18 + (i % 2 ? 12 : -12);
+        var p = [sx, sy, sx + sway, sy + drop * 0.55, ex - sway * 0.6, ey - drop * 0.45, ex, ey];
+        var delay = i * 0.045;
+        var gradient = node('linearGradient', { id: 'stack-branch-' + i, gradientUnits: 'userSpaceOnUse', x1: sx, y1: sy, x2: ex, y2: ey });
+        gradient.appendChild(node('stop', { offset: '0', 'stop-color': gem }));
+        gradient.appendChild(node('stop', { offset: '1', 'stop-color': tone }));
+        defs.appendChild(gradient);
+        var curve = 'M' + p[0] + ' ' + p[1] + 'C' + p.slice(2).join(' ');
+        addPath(curve, 'glow', delay).style.stroke = 'url(#stack-branch-' + i + ')';
+        addPath(curve, 'branch', delay).style.stroke = 'url(#stack-branch-' + i + ')';
+        addPath(curve, 'pulse', delay + 0.5).style.stroke = tone;
+      });
+      // One painted frame of the hidden start before the lines grow
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { if (token === drawToken) svg.classList.add('is-drawn'); });
+      });
+    };
+
+    var open = function (group) {
+      clearTimeout(closeTimer);
+      if (group === openGroup) return;
+      if (openGroup) {
+        openGroup.classList.remove('is-open');
+        $('.stack-topic', openGroup).setAttribute('aria-expanded', 'false');
+      }
+      openGroup = group;
+      grid.classList.toggle('has-open', !!group);
+      if (group) {
+        group.classList.add('is-open');
+        $('.stack-topic', group).setAttribute('aria-expanded', 'true');
+      }
+      draw();
+    };
+
+    groups.forEach(function (group) {
+      var topic = $('.stack-topic', group);
+      topic.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(group); });
+      topic.addEventListener('click', function () { open(group); });
+      group.addEventListener('focusin', function () { open(group); });
+    });
+    // Leaving the stage folds the stack away, unless one of its technologies is picked and highlighting projects
+    grid.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      closeTimer = setTimeout(function () {
+        if (openGroup && !$('.tech[aria-pressed="true"]', openGroup)) open(null);
+      }, 500);
+    });
+    grid.addEventListener('pointerenter', function () { clearTimeout(closeTimer); });
+
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { setMode(); draw(); }, 150);
+    });
+  })();
+
   /* ---------- Tech stack filter ---------- */
   (function stack() {
     var buttons = $$('.tech');
