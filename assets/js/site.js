@@ -1142,9 +1142,14 @@
     }
   })();
 
-  /* ---------- Creative rows + contact parallax ---------- */
-  // Each row's cards are doubled into one track so the CSS loop wraps seamlessly; the copies stay out of the tab order
-  $$('.creative .slide-row').forEach(function (row) {
+  /* ---------- Creative gallery + hero parallax ---------- */
+  // The cards are doubled into one track so the loop wraps seamlessly (the copies stay out of the tab order). Every frame
+  // bends them onto the inside of a cylinder: the further a card sits from the middle of the screen, the more it turns
+  // and grows. Card centres are measured once per resize, so the loop itself never reads layout.
+  (function () {
+    var row = $('.creative .slide-row');
+    if (!row) return;
+    var toggle = $('.creative .slide-toggle');
     var track = document.createElement('div');
     track.className = 'slide-track';
     while (row.firstChild) track.appendChild(row.firstChild);
@@ -1155,13 +1160,114 @@
       $$('a', copy).forEach(function (link) { link.tabIndex = -1; });
       track.appendChild(copy);
     });
-  });
-  if (ScrollTrigger && !reduceMotion) {
-    var desktop = window.matchMedia('(min-width: 901px)').matches;
-    if ($('.creative')) $$('.slide-row').forEach(function (row) {
-      var dir = Number(row.dataset.dir) || 1;
-      gsap.fromTo(row, { x: 0 }, { x: (desktop ? 150 : 60) * dir, ease: 'none', scrollTrigger: { trigger: '.creative', start: 'top bottom', end: 'bottom top', scrub: true } });
+    var cards = $$('.slide-card', track);
+    var cardCentres = [], loopWidth = 1, rowLeft = 0, viewCentre = 0, halfView = 1;
+    var offset = 0, lastTime = 0, frame = 0;
+    var playing = !reduceMotion, hovered = false, onScreen = false;
+    var speed = 0.045;
+
+    function measure() {
+      loopWidth = track.scrollWidth / 2 || 1;
+      rowLeft = row.getBoundingClientRect().left;
+      viewCentre = window.innerWidth / 2;
+      halfView = Math.max(viewCentre, 1);
+      cardCentres = cards.map(function (card) { return card.offsetLeft + card.offsetWidth / 2; });
+    }
+    function bend() {
+      track.style.transform = 'translate3d(' + offset.toFixed(2) + 'px,0,0)';
+      cards.forEach(function (card, index) {
+        var distance = (rowLeft + offset + cardCentres[index] - viewCentre) / halfView;
+        distance = Math.max(-1.25, Math.min(1.25, distance));
+        card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 32).toFixed(2) + 'deg) scale(' + (0.88 + 0.5 * distance * distance).toFixed(3) + ')';
+      });
+    }
+    function running() { return playing && !hovered && !dragging && onScreen; }
+    function wrapOffset() {
+      while (offset > 0) offset -= loopWidth;
+      while (offset <= -loopWidth) offset += loopWidth;
+    }
+    function tick(time) {
+      frame = 0;
+      if (lastTime) offset -= Math.min(time - lastTime, 64) * speed;
+      lastTime = time;
+      wrapOffset();
+      bend();
+      if (running()) frame = requestAnimationFrame(tick);
+    }
+    function update() {
+      if (running() && !frame) { lastTime = 0; frame = requestAnimationFrame(tick); }
+      else if (!running() && frame) { cancelAnimationFrame(frame); frame = 0; }
+    }
+    function setHovered(value) { hovered = value; update(); }
+
+    // Drag, swipe or scroll sideways to spin the cylinder by hand; a drag past a few pixels swallows the click that ends it
+    var dragging = false, dragMoved = false, dragStartX = 0, dragStartOffset = 0;
+    row.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true; dragMoved = false; dragStartX = event.clientX; dragStartOffset = offset;
+      update();
     });
+    row.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      var dragDistance = event.clientX - dragStartX;
+      if (!dragMoved && Math.abs(dragDistance) > 6) {
+        dragMoved = true;
+        row.classList.add('is-dragging');
+        if (row.setPointerCapture) row.setPointerCapture(event.pointerId);
+      }
+      if (!dragMoved) return;
+      offset = dragStartOffset + dragDistance;
+      wrapOffset();
+      bend();
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      row.classList.remove('is-dragging');
+      update();
+    }
+    row.addEventListener('pointerup', endDrag);
+    row.addEventListener('pointercancel', endDrag);
+    row.addEventListener('click', function (event) {
+      if (!dragMoved) return;
+      dragMoved = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    row.addEventListener('dragstart', function (event) { event.preventDefault(); });
+    row.addEventListener('wheel', function (event) {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      offset -= event.deltaX;
+      wrapOffset();
+      bend();
+    }, { passive: false });
+
+    row.addEventListener('pointerenter', function (event) { if (event.pointerType === 'mouse') setHovered(true); });
+    row.addEventListener('pointerleave', function (event) { if (event.pointerType === 'mouse') setHovered(false); });
+    row.addEventListener('focusin', function () { setHovered(true); });
+    row.addEventListener('focusout', function () { setHovered(false); });
+    if (toggle) {
+      var syncToggle = function () {
+        toggle.classList.toggle('is-paused', !playing);
+        toggle.setAttribute('aria-label', playing ? 'Pause the gallery' : 'Play the gallery');
+      };
+      toggle.hidden = false;
+      syncToggle();
+      toggle.addEventListener('click', function () { playing = !playing; syncToggle(); update(); });
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; update(); }).observe(row);
+    } else {
+      onScreen = true;
+    }
+    window.addEventListener('resize', function () { measure(); bend(); });
+    window.addEventListener('load', function () { measure(); bend(); });
+    measure();
+    bend();
+    update();
+  })();
+  if (ScrollTrigger && !reduceMotion) {
     if ($('.landing .hero-text')) gsap.to('.landing .hero-text', { y: -70, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.landing', start: 'top top', end: 'bottom 30%', scrub: true } });
   }
 
