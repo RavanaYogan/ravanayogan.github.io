@@ -1178,15 +1178,19 @@
       cards.forEach(function (card, index) {
         var distance = (rowLeft + offset + cardCentres[index] - viewCentre) / halfView;
         distance = Math.max(-1.25, Math.min(1.25, distance));
-        card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 28).toFixed(2) + 'deg) scale(' + (0.92 + 0.2 * distance * distance).toFixed(3) + ')';
+        card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 28).toFixed(2) + 'deg) scale(' + (0.92 + 0.32 * distance * distance).toFixed(3) + ')';
       });
     }
-    function running() { return playing && !hovered && onScreen; }
+    function running() { return playing && !hovered && !dragging && onScreen; }
+    function wrapOffset() {
+      while (offset > 0) offset -= loopWidth;
+      while (offset <= -loopWidth) offset += loopWidth;
+    }
     function tick(time) {
       frame = 0;
       if (lastTime) offset -= Math.min(time - lastTime, 64) * speed;
       lastTime = time;
-      if (offset <= -loopWidth) offset += loopWidth;
+      wrapOffset();
       bend();
       if (running()) frame = requestAnimationFrame(tick);
     }
@@ -1196,8 +1200,51 @@
     }
     function setHovered(value) { hovered = value; update(); }
 
-    row.addEventListener('mouseenter', function () { setHovered(true); });
-    row.addEventListener('mouseleave', function () { setHovered(false); });
+    // Drag, swipe or scroll sideways to spin the cylinder by hand; a drag past a few pixels swallows the click that ends it
+    var dragging = false, dragMoved = false, dragStartX = 0, dragStartOffset = 0;
+    row.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true; dragMoved = false; dragStartX = event.clientX; dragStartOffset = offset;
+      update();
+    });
+    row.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      var dragDistance = event.clientX - dragStartX;
+      if (!dragMoved && Math.abs(dragDistance) > 6) {
+        dragMoved = true;
+        row.classList.add('is-dragging');
+        if (row.setPointerCapture) row.setPointerCapture(event.pointerId);
+      }
+      if (!dragMoved) return;
+      offset = dragStartOffset + dragDistance;
+      wrapOffset();
+      bend();
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      row.classList.remove('is-dragging');
+      update();
+    }
+    row.addEventListener('pointerup', endDrag);
+    row.addEventListener('pointercancel', endDrag);
+    row.addEventListener('click', function (event) {
+      if (!dragMoved) return;
+      dragMoved = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    row.addEventListener('dragstart', function (event) { event.preventDefault(); });
+    row.addEventListener('wheel', function (event) {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      offset -= event.deltaX;
+      wrapOffset();
+      bend();
+    }, { passive: false });
+
+    row.addEventListener('pointerenter', function (event) { if (event.pointerType === 'mouse') setHovered(true); });
+    row.addEventListener('pointerleave', function (event) { if (event.pointerType === 'mouse') setHovered(false); });
     row.addEventListener('focusin', function () { setHovered(true); });
     row.addEventListener('focusout', function () { setHovered(false); });
     if (toggle) {

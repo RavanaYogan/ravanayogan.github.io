@@ -472,10 +472,12 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* ---------- Creative (sliding images) ---------- */
 .creative { margin-top: clamp(120px, 20vh, 240px); position: relative; z-index: 1; background: #fff; }
 .creative .section { margin-bottom: clamp(40px, 7vh, 80px); }
-.slide-row { display: flex; width: 120vw; position: relative; left: -10vw; padding: 3vw 0; }
+.slide-row { display: flex; width: 120vw; position: relative; left: -10vw; padding: 3vw 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.slide-row.is-dragging { cursor: grabbing; }
+.slide-row img { -webkit-user-drag: none; }
 /* Curved gallery: site.js doubles the cards into a looping track and bends each one onto the inside of a cylinder, paused on hover or by the toggle */
 .slide-track { display: flex; width: max-content; will-change: transform; }
-.slide-card { flex: 0 0 auto; width: 30vw; height: 20vw; min-height: 160px; margin-right: .5vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; }
+.slide-card { flex: 0 0 auto; width: 13.2vw; height: 10vw; min-height: 110px; margin-right: .5vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; border: 2px solid #111; }
 .slide-toggle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 1vw 0 0 var(--pad); padding: 0; border: 1px solid #888; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
 .slide-toggle[hidden] { display: none; }
 .slide-toggle svg { width: 20px; height: 20px; }
@@ -483,7 +485,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .slide-toggle.is-paused .icon-play { display: block; }
 @media (hover: hover) { .slide-toggle:hover { background: var(--red); border-color: var(--red); color: #fff; } }
 .slide-card a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
-.slide-card img { width: 80%; height: 80%; object-fit: cover; border-radius: 4px; }
+.slide-card img { width: 100%; height: 100%; object-fit: cover; }
 .slide-card figcaption { position: absolute; }
 .circle-wrap { position: relative; height: 50px; margin-top: clamp(80px, 12vh, 140px); }
 /* site.js scales the curve up from the top edge and back to nothing as the footer arrives; with no script or reduced motion it stays hidden */
@@ -632,7 +634,7 @@ main, .creative, .contact { overflow-x: clip; }
   .circle-wrap .circle { left: -20%; width: 140%; height: 640%; box-shadow: 0 40px 40px rgba(0,0,0,.6); }
   .creative { padding-bottom: 60px; }
   .slide-row { width: 140vw; left: -20vw; padding: 24px 0; }
-  .slide-card { width: 46vw; height: 66vw; min-height: 0; margin-right: 4px; }
+  .slide-card { width: 46vw; height: 66vw; min-height: 0; margin-right: 4px; border: 0; }
   .slide-card img { width: 90%; height: 93%; border-radius: 10px; }
   .contact-body { padding-top: 90px; }
   .contact-info { margin-top: 70px; }
