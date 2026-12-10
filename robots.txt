@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 
+# Hero layers stay out of Google Images: the background has the rider softened for the sharp cut-out layered on top
+User-agent: Googlebot-Image
+Disallow: /assets/img/hero-
+
 Sitemap: https://ravanayogan.github.io/sitemap.xml
 Sitemap: https://ravanayogan.github.io/notch-island/sitemap.xml
