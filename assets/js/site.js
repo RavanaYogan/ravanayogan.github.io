@@ -1178,7 +1178,7 @@
       cards.forEach(function (card, index) {
         var distance = (rowLeft + offset + cardCentres[index] - viewCentre) / halfView;
         distance = Math.max(-1.25, Math.min(1.25, distance));
-        card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 28).toFixed(2) + 'deg) scale(' + (0.92 + 0.32 * distance * distance).toFixed(3) + ')';
+        card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 32).toFixed(2) + 'deg) scale(' + (0.88 + 0.5 * distance * distance).toFixed(3) + ')';
       });
     }
     function running() { return playing && !hovered && !dragging && onScreen; }

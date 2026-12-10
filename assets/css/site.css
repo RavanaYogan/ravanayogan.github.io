@@ -472,12 +472,12 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* ---------- Creative (sliding images) ---------- */
 .creative { margin-top: clamp(120px, 20vh, 240px); position: relative; z-index: 1; background: #fff; }
 .creative .section { margin-bottom: clamp(40px, 7vh, 80px); }
-.slide-row { display: flex; width: 120vw; position: relative; left: -10vw; padding: 3vw 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.slide-row { display: flex; width: 120vw; position: relative; left: -10vw; padding: 6vw 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .slide-row.is-dragging { cursor: grabbing; }
 .slide-row img { -webkit-user-drag: none; }
 /* Curved gallery: site.js doubles the cards into a looping track and bends each one onto the inside of a cylinder, paused on hover or by the toggle */
 .slide-track { display: flex; width: max-content; will-change: transform; }
-.slide-card { flex: 0 0 auto; width: 13.2vw; height: 10vw; min-height: 110px; margin-right: .5vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; border: 2px solid #111; }
+.slide-card { flex: 0 0 auto; width: 11vw; height: 16.5vw; min-height: 180px; margin-right: 2.2vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; border: 2px solid #111; }
 .slide-toggle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 1vw 0 0 var(--pad); padding: 0; border: 1px solid #888; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
 .slide-toggle[hidden] { display: none; }
 .slide-toggle svg { width: 20px; height: 20px; }
