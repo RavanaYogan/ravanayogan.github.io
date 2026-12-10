@@ -475,7 +475,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .slide-row { display: flex; width: 120vw; position: relative; left: -10vw; padding: 3vw 0; }
 /* Curved gallery: site.js doubles the cards into a looping track and bends each one onto the inside of a cylinder, paused on hover or by the toggle */
 .slide-track { display: flex; width: max-content; will-change: transform; }
-.slide-card { flex: 0 0 auto; width: 17vw; height: 25vw; min-height: 220px; margin-right: .5vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; }
+.slide-card { flex: 0 0 auto; width: 30vw; height: 20vw; min-height: 160px; margin-right: .5vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; }
 .slide-toggle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 1vw 0 0 var(--pad); padding: 0; border: 1px solid #888; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
 .slide-toggle[hidden] { display: none; }
 .slide-toggle svg { width: 20px; height: 20px; }
@@ -483,7 +483,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .slide-toggle.is-paused .icon-play { display: block; }
 @media (hover: hover) { .slide-toggle:hover { background: var(--red); border-color: var(--red); color: #fff; } }
 .slide-card a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
-.slide-card img { width: 90%; height: 93%; object-fit: cover; border-radius: 10px; }
+.slide-card img { width: 80%; height: 80%; object-fit: cover; border-radius: 4px; }
 .slide-card figcaption { position: absolute; }
 .circle-wrap { position: relative; height: 50px; margin-top: clamp(80px, 12vh, 140px); }
 /* site.js scales the curve up from the top edge and back to nothing as the footer arrives; with no script or reduced motion it stays hidden */
@@ -565,7 +565,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
   .modal-container, .view-cursor, .view-label { display: none; }
   .project-row { grid-template-columns: 1fr; }
   .project-row .meta { text-align: left; }
-  .slide-card { width: 30vw; height: 44vw; }
+  .slide-card { width: 48vw; height: 32vw; }
 }
 @media (max-width: 640px) {
   .header { font-size: 14px; }
@@ -633,6 +633,7 @@ main, .creative, .contact { overflow-x: clip; }
   .creative { padding-bottom: 60px; }
   .slide-row { width: 140vw; left: -20vw; padding: 24px 0; }
   .slide-card { width: 46vw; height: 66vw; min-height: 0; margin-right: 4px; }
+  .slide-card img { width: 90%; height: 93%; border-radius: 10px; }
   .contact-body { padding-top: 90px; }
   .contact-info { margin-top: 70px; }
   .contact-cta { margin-top: 30px; }
