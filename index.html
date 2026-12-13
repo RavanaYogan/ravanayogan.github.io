@@ -271,9 +271,9 @@
       <div class="hero-text">
         <svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><path d="M8 8.5C8.27614 8.5 8.5 8.27614 8.5 8L8.5 3.5C8.5 3.22386 8.27614 3 8 3C7.72386 3 7.5 3.22386 7.5 3.5V7.5H3.5C3.22386 7.5 3 7.72386 3 8C3 8.27614 3.22386 8.5 3.5 8.5L8 8.5ZM0.646447 1.35355L7.64645 8.35355L8.35355 7.64645L1.35355 0.646447L0.646447 1.35355Z" fill="white"/></svg>
         <h1>
-          <span class="hero-name">YOGAN</span>
-          <span>AI/ML Developer</span>
-          <span>Designer &amp; Creator</span>
+          <span class="hero-name" data-type="YOGAN">YOGAN</span>
+          <span class="hero-role" data-roles="AI/ML Engineer|Agent builder|Creator">AI/ML Engineer</span>
+          <span class="visually-hidden">, Agent builder and Creator</span>
         </h1>
       </div>
     </div>
@@ -294,26 +294,59 @@
 
   <section class="section projects" id="work" aria-labelledby="work-title">
     <div class="section-inner">
-      <h2 class="eyebrow" id="work-title">Recent work</h2>
+      <h2 class="eyebrow rise" id="work-title">Recent work</h2>
+      <ul class="live-cards">
+        <li class="rise" style="--d:0">
+          <article class="live-card" data-repos="notch-island,notch-island-windows">
+            <div class="live-media" style="background:#131313">
+              <img src="/assets/img/notch-island-demo-poster.webp" width="960" height="660" loading="lazy" decoding="async" alt="Notch Island expanded into its home view with calendar, system stats and notifications">
+              <video muted loop playsinline preload="none" data-src="/assets/video/notch-island-demo.mp4" aria-hidden="true" tabindex="-1"></video>
+              <span class="live-tag" aria-hidden="true">Demo</span>
+            </div>
+            <div class="live-body">
+              <h3><a href="/projects/#notch-island">Notch Island</a></h3>
+              <p>A Dynamic Island for Linux and Windows PCs: media, timers, clipboard and live AI agent usage in one notch.</p>
+              <div class="live-foot">
+                <a class="live-stars" href="https://github.com/RavanaYogan/notch-island" target="_blank" rel="noopener" aria-label="Notch Island on GitHub, 5 stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .41 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 12.33l-3.75 1.97a.75.75 0 0 1-1.09-.79l.72-4.18L.84 6.37a.75.75 0 0 1 .41-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25Z"/></svg><b>5</b><span class="live-dot" aria-hidden="true"></span></a>
+                <span class="live-meta">GNOME · C# WPF</span>
+              </div>
+            </div>
+          </article>
+        </li>
+        <li class="rise" style="--d:1">
+          <article class="live-card" data-repos="YOGAN-Toolz,yogan-toolz-mcp">
+            <div class="live-media" style="background:#ececed">
+              <img src="/assets/img/yogan-toolz-app.webp" width="900" height="645" loading="lazy" decoding="async" alt="YOGAN-Toolz web app with PDF, image, video and audio tools">
+              <video muted loop playsinline preload="none" data-src="" aria-hidden="true" tabindex="-1"></video>
+            </div>
+            <div class="live-body">
+              <h3><a href="/projects/#yogan-toolz">YOGAN-Toolz</a></h3>
+              <p>50 free, self-hosted PDF and media tools, also on PyPI as an MCP server for Claude, Cursor and other AI agents.</p>
+              <div class="live-foot">
+                <a class="live-stars" href="https://github.com/RavanaYogan/YOGAN-Toolz" target="_blank" rel="noopener" aria-label="YOGAN-Toolz on GitHub, 5 stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .41 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 12.33l-3.75 1.97a.75.75 0 0 1-1.09-.79l.72-4.18L.84 6.37a.75.75 0 0 1 .41-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25Z"/></svg><b>5</b><span class="live-dot" aria-hidden="true"></span></a>
+                <span class="live-meta">Python · Next.js · MCP</span>
+              </div>
+            </div>
+          </article>
+        </li>
+        <li class="rise" style="--d:2">
+          <article class="live-card" data-repos="itzmay-jarvis">
+            <div class="live-media" style="background:#0a0404">
+              <img src="/assets/img/jarvis-hologram.webp" width="960" height="684" loading="lazy" decoding="async" alt="Jarvis voice assistant shown as a red hologram face">
+              <video muted loop playsinline preload="none" data-src="" aria-hidden="true" tabindex="-1"></video>
+            </div>
+            <div class="live-body">
+              <h3><a href="/projects/#jarvis">Jarvis</a></h3>
+              <p>An offline voice assistant for Windows on a local LLM, with speech recognition, RAG memory and a hologram face.</p>
+              <div class="live-foot">
+                <a class="live-stars" href="https://github.com/RavanaYogan/itzmay-jarvis" target="_blank" rel="noopener" aria-label="Jarvis on GitHub, 2 stars"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .67.42l1.88 3.8 4.2.61a.75.75 0 0 1 .41 1.28l-3.04 2.96.72 4.18a.75.75 0 0 1-1.09.79L8 12.33l-3.75 1.97a.75.75 0 0 1-1.09-.79l.72-4.18L.84 6.37a.75.75 0 0 1 .41-1.28l4.2-.61L7.33.67A.75.75 0 0 1 8 .25Z"/></svg><b>2</b><span class="live-dot" aria-hidden="true"></span></a>
+                <span class="live-meta">Ollama · Whisper · RAG</span>
+              </div>
+            </div>
+          </article>
+        </li>
+      </ul>
       <ol class="project-list">
-        <li data-img="/assets/img/notch-island-home.webp" data-color="#0b0b0d">
-          <article class="project-row">
-            <h3><a href="/projects/#notch-island">Notch Island</a></h3>
-            <p class="meta">Linux &amp; Windows</p>
-          </article>
-        </li>
-        <li data-img="/assets/img/yogan-toolz-app.webp" data-color="#ececed">
-          <article class="project-row">
-            <h3><a href="/projects/#yogan-toolz">YOGAN-Toolz</a></h3>
-            <p class="meta">50 free PDF &amp; media tools</p>
-          </article>
-        </li>
-        <li data-img="/assets/img/jarvis-hologram.webp" data-color="#0a0404">
-          <article class="project-row">
-            <h3><a href="/projects/#jarvis">Jarvis</a></h3>
-            <p class="meta">Voice assistant</p>
-          </article>
-        </li>
         <li data-card="En Diary|Android app" data-color="#1e4fa3">
           <article class="project-row">
             <h3><a href="/projects/#en-diary">En Diary</a></h3>
@@ -327,16 +360,46 @@
           </article>
         </li>
       </ol>
-      <div class="more-work"><a class="btn-round" href="/projects/" data-magnetic><span>More work</span></a></div>
+      <div class="more-work rise"><a class="btn-round" href="/projects/" data-magnetic><span>More work</span></a></div>
+    </div>
+  </section>
+
+  <section class="section journey" id="journey" aria-labelledby="journey-title">
+    <div class="section-inner">
+      <p class="eyebrow rise">Journey</p>
+      <h2 class="section-title rise" id="journey-title">From a final-year build to production AI</h2>
+      <div class="journey-wrap">
+      <span class="journey-track" aria-hidden="true"><span class="journey-fill"></span></span>
+      <ol class="journey-list">
+        <li class="journey-item rise">
+          <span class="journey-node" aria-hidden="true"></span>
+          <time datetime="2026">Final year, BE CSE</time>
+          <h3>Yazh smart glasses</h3>
+          <p>An IEEE-published wearable that recognises the people in front of an elderly user, with context-aware cognitive assistance and IoT remote care for their family.</p>
+        </li>
+        <li class="journey-item rise">
+          <span class="journey-node" aria-hidden="true"></span>
+          <time datetime="2026-05">May 2026</time>
+          <h3>AI/ML Intern, SMI Tech Solutions</h3>
+          <p>Started on document AI: OCR and vision-language models for handwritten form extraction, and benchmarks of open OCR models.</p>
+        </li>
+        <li class="journey-item rise">
+          <span class="journey-node" aria-hidden="true"></span>
+          <time datetime="2026-08">Aug 2026 – Present</time>
+          <h3>AI/ML Developer, SMI Tech Solutions</h3>
+          <p>Converted to full time on an agentic Intelligent Document Processing platform on self-hosted LLMs and VLMs: 90% extraction accuracy in production, with LLM observability on ClickHouse and Grafana.</p>
+        </li>
+      </ol>
+      </div>
     </div>
   </section>
 
   <section class="creative" id="creative" aria-labelledby="creative-title">
     <div class="section">
       <div class="section-inner">
-        <p class="eyebrow">Creativity</p>
-        <h2 class="section-title" id="creative-title">Design &amp; craft</h2>
-        <p class="section-lead">Screens I designed in Figma, interfaces I built for the desktop, and drawings.</p>
+        <p class="eyebrow rise">Creativity</p>
+        <h2 class="section-title rise" id="creative-title">Design &amp; craft</h2>
+        <p class="section-lead rise">Screens I designed in Figma, interfaces I built for the desktop, and drawings.</p>
       </div>
     </div>
     <div class="slide-row">
@@ -349,7 +412,6 @@
       <figure class="slide-card" style="background:#1c1d20"><a href="https://ravanayogan.github.io/notch-island/" target="_blank" rel="noopener" aria-label="Notch Island website"><img src="/assets/img/notch-island-ai.webp" width="640" height="431" loading="lazy" decoding="async" alt="Notch Island live AI agent usage panel"></a></figure>
       <figure class="slide-card" style="background:#e4e4e6"><a href="https://github.com/RavanaYogan/YOGAN-Toolz" target="_blank" rel="noopener" aria-label="YOGAN-Toolz on GitHub"><img src="/assets/img/yogan-toolz-icon.webp" width="256" height="256" loading="lazy" decoding="async" alt="YOGAN-Toolz app icon, the Yogan bull logo"></a></figure>
     </div>
-    <button class="slide-toggle" type="button" aria-label="Pause the gallery" hidden><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 6h3v12H8zM13 6h3v12h-3z"/></svg><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 6.5v11l9-5.5z"/></svg></button>
   </section>
   <div class="circle-wrap" aria-hidden="true"><div class="circle"></div></div>
 </main>
@@ -395,5 +457,6 @@
 <script src="/assets/js/gsap.min.js" defer></script>
 <script src="/assets/js/ScrollTrigger.min.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/alive.js" defer></script>
 </body>
 </html>

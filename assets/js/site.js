@@ -438,12 +438,17 @@
   /* ---------- Magnetic ---------- */
   if (finePointer && !reduceMotion) {
     $$('[data-magnetic]').forEach(function (el) {
-      var xTo = gsap.quickTo(el, 'x', { duration: 1, ease: 'elastic.out(1, 0.3)' });
-      var yTo = gsap.quickTo(el, 'y', { duration: 1, ease: 'elastic.out(1, 0.3)' });
+      // Nav links sit side by side, so a quick sweep across them would set several wobbling at once: they lean in
+      // gently and settle, without the elastic bounce the standalone buttons have
+      var inNav = !!el.closest('.header nav');
+      var feel = inNav ? { duration: 0.45, ease: 'power3.out' } : { duration: 1, ease: 'elastic.out(1, 0.3)' };
+      var pull = inNav ? 0.2 : 0.35;
+      var xTo = gsap.quickTo(el, 'x', feel);
+      var yTo = gsap.quickTo(el, 'y', feel);
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
-        xTo((e.clientX - (r.left + r.width / 2)) * 0.35);
-        yTo((e.clientY - (r.top + r.height / 2)) * 0.35);
+        xTo((e.clientX - (r.left + r.width / 2)) * pull);
+        yTo((e.clientY - (r.top + r.height / 2)) * pull);
       });
       el.addEventListener('mouseleave', function () { xTo(0); yTo(0); });
     });
@@ -456,8 +461,9 @@
     var dot = $('.dot', root), ring = $('.ring', root);
     var dx = gsap.quickTo(dot, 'x', { duration: 0.15, ease: 'power3' });
     var dy = gsap.quickTo(dot, 'y', { duration: 0.15, ease: 'power3' });
-    var rx = gsap.quickTo(ring, 'x', { duration: 0.55, ease: 'power3' });
-    var ry = gsap.quickTo(ring, 'y', { duration: 0.55, ease: 'power3' });
+    // The ring trails only a little: a long lag left it stranded on one nav link while the pointer was already on another
+    var rx = gsap.quickTo(ring, 'x', { duration: 0.22, ease: 'power3' });
+    var ry = gsap.quickTo(ring, 'y', { duration: 0.22, ease: 'power3' });
     var mode = '';
     var setMode = function (m) {
       if (m === mode) return;
@@ -1149,7 +1155,6 @@
   (function () {
     var row = $('.creative .slide-row');
     if (!row) return;
-    var toggle = $('.creative .slide-toggle');
     var track = document.createElement('div');
     track.className = 'slide-track';
     while (row.firstChild) track.appendChild(row.firstChild);
@@ -1247,15 +1252,6 @@
     row.addEventListener('pointerleave', function (event) { if (event.pointerType === 'mouse') setHovered(false); });
     row.addEventListener('focusin', function () { setHovered(true); });
     row.addEventListener('focusout', function () { setHovered(false); });
-    if (toggle) {
-      var syncToggle = function () {
-        toggle.classList.toggle('is-paused', !playing);
-        toggle.setAttribute('aria-label', playing ? 'Pause the gallery' : 'Play the gallery');
-      };
-      toggle.hidden = false;
-      syncToggle();
-      toggle.addEventListener('click', function () { playing = !playing; syncToggle(); update(); });
-    }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; update(); }).observe(row);
     } else {
