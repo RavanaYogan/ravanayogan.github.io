@@ -528,7 +528,18 @@
       var slide = document.createElement('div');
       slide.className = 'modal';
       slide.style.backgroundColor = li.dataset.color || '#1c1d20';
-      if (li.dataset.img) {
+      if (li.dataset.video && !reduceMotion) {
+        // Projects with a demo play it in the preview; nothing is fetched until the row is first hovered
+        var video = document.createElement('video');
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.poster = li.dataset.poster || li.dataset.img || '';
+        video.dataset.src = li.dataset.video;
+        video.setAttribute('aria-hidden', 'true');
+        slide.appendChild(video);
+      } else if (li.dataset.img) {
         var img = document.createElement('img');
         img.src = li.dataset.img;
         img.alt = '';
@@ -556,14 +567,26 @@
     $$('.project-list').forEach(function (list) {
       list.addEventListener('mousemove', function (e) { moveAll(e.clientX, e.clientY); });
     });
+    var videos = $$('video', slider);
+    var playFor = function (index) {
+      var slide = slider.children[index];
+      var current = slide && $('video', slide);
+      videos.forEach(function (v) { if (v !== current && !v.paused) v.pause(); });
+      if (!current) return;
+      if (!current.getAttribute('src')) current.src = current.dataset.src;
+      var playing = current.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    };
+    var pauseAll = function () { videos.forEach(function (v) { if (!v.paused) v.pause(); }); };
     projectItems.forEach(function (li, index) {
       li.addEventListener('mouseenter', function (e) {
         moveAll(e.clientX, e.clientY);
         slider.style.top = (index * -100) + '%';
         viewLabel.textContent = li.querySelector('h3 a') ? 'View' : 'Soon';
         document.body.classList.add('modal-active');
+        playFor(index);
       });
-      li.addEventListener('mouseleave', function () { document.body.classList.remove('modal-active'); });
+      li.addEventListener('mouseleave', function () { document.body.classList.remove('modal-active'); pauseAll(); });
       // The preview follows the cursor, so it hides over the Website / Source links to keep them visible and clickable
       var subLinks = $('.sub-links', li);
       if (subLinks) {

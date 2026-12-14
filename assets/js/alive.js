@@ -1,4 +1,4 @@
-/* Alive: the typed hero, its fireflies, the live project cards and the scroll story on the home page.
+/* Alive: the typed hero, the live project cards and the scroll story on the home page.
    Everything here is optional polish: with reduced motion it settles into a still page, and without JS the
    HTML already reads correctly. */
 (function () {
@@ -78,34 +78,6 @@
     };
     write(nameEl, '');
     whenIntroDone(function () { wait(250, function () { typeName(1); }); });
-  })();
-
-  /* ---------- Fireflies ---------- */
-  // A few warm specks drift up through the mist between the hills and the rider. Each is a CSS animation on its own
-  // layer (transform and opacity only), so nothing in the hero or the header above it is repainted while they move.
-  (function motes() {
-    var landing = $('.landing');
-    var inner = landing && $('.landing-inner', landing);
-    if (!landing || !inner || reduceMotion) return;
-    var box = document.createElement('div');
-    box.className = 'hero-motes';
-    box.setAttribute('aria-hidden', 'true');
-    var count = phone ? 11 : 22;
-    var rand = function (a, b) { return a + Math.random() * (b - a); };
-    for (var i = 0; i < count; i++) {
-      var mote = document.createElement('i');
-      var duration = rand(9, 17);
-      mote.style.cssText = '--x:' + rand(4, 96).toFixed(1) + '%;--y:' + rand(40, 96).toFixed(1) + '%;--s:' + rand(4, 9).toFixed(1) + 'px;' +
-        '--dur:' + duration.toFixed(1) + 's;--delay:' + (-rand(0, duration)).toFixed(1) + 's;--dx:' + rand(-70, 70).toFixed(0) + 'px;' +
-        '--rise:' + rand(120, 280).toFixed(0) + 'px;--glow:' + rand(.45, 1).toFixed(2);
-      box.appendChild(mote);
-    }
-    landing.insertBefore(box, inner);
-    // They rest while the hero is scrolled away or the tab is hidden
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { box.classList.toggle('is-paused', !entries[0].isIntersecting); }).observe(landing);
-    }
-    whenIntroDone(function () { box.classList.add('is-on'); });
   })();
 
   /* ---------- Live project cards ---------- */
