@@ -1166,7 +1166,7 @@
       track.appendChild(copy);
     });
     var cards = $$('.slide-card', track);
-    var cardCentres = [], loopWidth = 1, rowLeft = 0, viewCentre = 0, halfView = 1;
+    var cardCentres = [], loopWidth = 1, rowLeft = 0, viewCentre = 0, halfView = 1, flat = false;
     var offset = 0, lastTime = 0, frame = 0;
     var playing = !reduceMotion, hovered = false, onScreen = false;
     var speed = 0.045;
@@ -1176,6 +1176,7 @@
       rowLeft = row.getBoundingClientRect().left;
       viewCentre = window.innerWidth / 2;
       halfView = Math.max(viewCentre, 1);
+      flat = window.innerWidth <= 900;  // phones and tablets: a flat strip, not the cylinder
       cardCentres = cards.map(function (card) { return card.offsetLeft + card.offsetWidth / 2; });
     }
     function bend() {
@@ -1183,6 +1184,10 @@
       cards.forEach(function (card, index) {
         var distance = (rowLeft + offset + cardCentres[index] - viewCentre) / halfView;
         distance = Math.max(-1.25, Math.min(1.25, distance));
+        if (flat) {  // the middle card full size, the ones beside it a little smaller
+          card.style.transform = 'scale(' + (1 - 0.1 * Math.min(1, Math.abs(distance) * 1.4)).toFixed(3) + ')';
+          return;
+        }
         card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 32).toFixed(2) + 'deg) scale(' + (0.88 + 0.5 * distance * distance).toFixed(3) + ')';
       });
     }
@@ -1191,9 +1196,28 @@
       while (offset > 0) offset -= loopWidth;
       while (offset <= -loopWidth) offset += loopWidth;
     }
+    // Flat strip: it steps a card at a time, easing the next one into the middle and holding it there for a moment
+    var remaining = 0, holdUntil = 0, HOLD = 2200;
+    function cardDelta(next) {  // how far the track must move to centre the next card (or the nearest one)
+      var best = null;
+      cardCentres.forEach(function (centre) {
+        var delta = rowLeft + offset + centre - viewCentre;
+        if (next ? delta > 4 && (best === null || delta < best) : best === null || Math.abs(delta) < Math.abs(best)) best = delta;
+      });
+      return best || 0;
+    }
     function tick(time) {
       frame = 0;
-      if (lastTime) offset -= Math.min(time - lastTime, 64) * speed;
+      var dt = lastTime ? Math.min(time - lastTime, 64) : 0;
+      if (!flat) offset -= dt * speed;
+      else if (Math.abs(remaining) > 0.5) {
+        var move = remaining * (1 - Math.exp(-dt / 160));
+        offset -= move; remaining -= move;
+      } else {
+        remaining = 0;
+        if (!holdUntil) holdUntil = time + HOLD;
+        else if (time >= holdUntil) { holdUntil = 0; remaining = cardDelta(true); }
+      }
       lastTime = time;
       wrapOffset();
       bend();
@@ -1229,6 +1253,7 @@
       if (!dragging) return;
       dragging = false;
       row.classList.remove('is-dragging');
+      if (flat) { remaining = cardDelta(false); holdUntil = 0; }  // settle on the nearest card
       update();
     }
     row.addEventListener('pointerup', endDrag);
@@ -1257,10 +1282,10 @@
     } else {
       onScreen = true;
     }
-    window.addEventListener('resize', function () { measure(); bend(); });
-    window.addEventListener('load', function () { measure(); bend(); });
-    measure();
-    bend();
+    function settle() { measure(); if (flat) { remaining = cardDelta(false); holdUntil = 0; } bend(); }
+    window.addEventListener('resize', settle);
+    window.addEventListener('load', settle);
+    settle();
     update();
   })();
   if (ScrollTrigger && !reduceMotion) {
