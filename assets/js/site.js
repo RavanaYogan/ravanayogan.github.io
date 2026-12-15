@@ -217,7 +217,7 @@
 
     // The pointer clears a round window in the fog; recent positions fade out as smaller circles behind it
     var paintTrail = function (target, strength) {
-      var r = Math.max(W, H) * 0.075;
+      var r = Math.max(W, H) * 0.045;
       trail.forEach(function (dot) {
         var life = dot.life / TRAIL_LIFE;
         var alpha = strength * life * life;

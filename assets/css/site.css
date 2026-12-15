@@ -292,8 +292,8 @@ html:not(.js) .reveal .mask > span { transform: none; }
 }
 .modal-slider { position: relative; height: 100%; width: 100%; transition: top .5s var(--ease); top: 0; }
 .modal { position: relative; height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; }
-/* The preview is a 16:9 frame; pictures and demo videos fill it edge to edge */
-.modal img, .modal video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+/* The preview is a 16:9 frame; pictures and demo videos are shown whole inside it, on the row's colour */
+.modal img, .modal video { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* Design screens are not 16:9, so the slideshow fits each one whole on the row's colour */
 .modal .modal-shot { position: absolute; inset: 0; padding: 14px; object-fit: contain; background: transparent; opacity: 0; transition: opacity .6s ease; }
 .modal .modal-shot.is-on { opacity: 1; }
@@ -539,7 +539,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .slide-row img { -webkit-user-drag: none; }
 /* Curved gallery: site.js doubles the cards into a looping track and bends each one onto the inside of a cylinder, paused on hover */
 .slide-track { display: flex; width: max-content; will-change: transform; }
-.slide-card { flex: 0 0 auto; width: 11vw; height: 21vw; min-height: 230px; margin-right: .7vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; border: 2px solid #111; }
+.slide-card { flex: 0 0 auto; width: 19vw; height: 14.25vw; min-height: 170px; margin-right: .7vw; display: flex; align-items: center; justify-content: center; border-radius: 14px; overflow: hidden; backface-visibility: hidden; border: 2px solid #111; }
 .slide-card a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
 .slide-card img { width: 100%; height: 100%; object-fit: cover; }
 .slide-card figcaption { position: absolute; }
@@ -697,7 +697,7 @@ main, .creative, .contact { overflow-x: clip; }
   .creative { padding-bottom: 72px; }
   .creative .section { margin-bottom: 28px; }
   .slide-row { width: 100%; left: 0; padding: 18px 0 30px; }
-  .slide-card { width: 44vw; height: auto; aspect-ratio: 4 / 5; min-height: 0; margin-right: 8px; border: 0; border-radius: 18px;
+  .slide-card { width: 44vw; height: auto; aspect-ratio: 4 / 3; min-height: 0; margin-right: 8px; border: 0; border-radius: 18px;
     box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .08); transform-origin: 50% 60%; }
   .slide-card img { width: 100%; height: 100%; border-radius: 0; }
   .contact-body { padding-top: 90px; }
@@ -706,7 +706,7 @@ main, .creative, .contact { overflow-x: clip; }
   .contact-links { margin-top: 40px; gap: 12px; }
 }
 @media (max-width: 640px) {
-  .slide-card { width: 74vw; aspect-ratio: 1 / 1; margin-right: 6px; border-radius: 16px; }
+  .slide-card { width: 74vw; aspect-ratio: 4 / 3; margin-right: 6px; border-radius: 16px; }
 }
 @media (max-width: 640px) {
   :root { --pad: 20px; }
