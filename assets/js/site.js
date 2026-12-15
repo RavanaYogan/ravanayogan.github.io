@@ -217,7 +217,7 @@
 
     // The pointer clears a round window in the fog; recent positions fade out as smaller circles behind it
     var paintTrail = function (target, strength) {
-      var r = Math.max(W, H) * 0.045;
+      var r = Math.max(W, H) * 0.03;
       trail.forEach(function (dot) {
         var life = dot.life / TRAIL_LIFE;
         var alpha = strength * life * life;
@@ -1317,7 +1317,8 @@
           card.style.transform = 'scale(' + (1 - 0.1 * Math.min(1, Math.abs(distance) * 1.4)).toFixed(3) + ')';
           return;
         }
-        card.style.transform = 'perspective(1100px) rotateY(' + (-distance * 32).toFixed(2) + 'deg) scale(' + (0.88 + 0.5 * distance * distance).toFixed(3) + ')';
+        // Landscape cards are wide, so they turn and grow gently enough that neighbours never overlap
+        card.style.transform = 'perspective(1800px) rotateY(' + (-distance * 24).toFixed(2) + 'deg) scale(' + (0.9 + 0.16 * distance * distance).toFixed(3) + ')';
       });
     }
     function running() { return playing && !hovered && !dragging && onScreen; }
