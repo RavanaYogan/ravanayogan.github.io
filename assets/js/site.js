@@ -1317,8 +1317,8 @@
           card.style.transform = 'scale(' + (1 - 0.1 * Math.min(1, Math.abs(distance) * 1.4)).toFixed(3) + ')';
           return;
         }
-        // Landscape cards are wide, so they turn and grow gently enough that neighbours never overlap
-        card.style.transform = 'perspective(1800px) rotateY(' + (-distance * 24).toFixed(2) + 'deg) scale(' + (0.9 + 0.16 * distance * distance).toFixed(3) + ')';
+        // Landscape cards turn hard towards the edges, which narrows them on screen, so they can grow there without overlapping
+        card.style.transform = 'perspective(900px) rotateY(' + (-distance * 50).toFixed(2) + 'deg) scale(' + (0.84 + 0.7 * distance * distance).toFixed(3) + ')';
       });
     }
     function running() { return playing && !hovered && !dragging && onScreen; }
