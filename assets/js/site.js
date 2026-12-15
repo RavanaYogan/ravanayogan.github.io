@@ -135,7 +135,7 @@
     }
   })();
 
-  // Hero fog: thin mist drifting on a slow wind behind the rider; the pointer leaves a fading trail that clears it
+  // Hero fog: thin mist drifting on a slow wind behind the rider; the pointer clears a round window that fades behind it
   (function heroMist() {
     var landing = $('.landing');
     var bg = landing && $('.hero-bg', landing);
@@ -215,41 +215,22 @@
       gx.drawImage(clearImg, (W - dw) * 0.38, (H - dh) * 0.5, dw, dh);
     };
 
-    // Each trail point is a few small stretched wisps along the stroke, not one round hole
-    var makeWisps = function (angle) {
-      var wisps = [];
-      for (var i = 0; i < 3; i++) {
-        wisps.push({
-          along: (Math.random() - 0.5) * 1.4, across: (Math.random() - 0.5) * 0.9,
-          stretch: 1.5 + Math.random() * 1.1, thin: 0.45 + Math.random() * 0.35,
-          rot: angle + (Math.random() - 0.5) * 0.7, size: 0.7 + Math.random() * 0.5
-        });
-      }
-      return wisps;
-    };
-
+    // The pointer clears a round window in the fog; recent positions fade out as smaller circles behind it
     var paintTrail = function (target, strength) {
-      var r = Math.max(W, H) * 0.028;
+      var r = Math.max(W, H) * 0.075;
       trail.forEach(function (dot) {
         var life = dot.life / TRAIL_LIFE;
         var alpha = strength * life * life;
-        var cos = Math.cos(dot.angle), sin = Math.sin(dot.angle);
-        dot.wisps.forEach(function (wisp) {
-          var radius = r * wisp.size * (1.2 - 0.2 * life);
-          var x = dot.x * W + (wisp.along * cos - wisp.across * sin) * r;
-          var y = dot.y * H + (wisp.along * sin + wisp.across * cos) * r;
-          target.save();
-          target.translate(x, y);
-          target.rotate(wisp.rot);
-          target.scale(wisp.stretch, wisp.thin);
-          var g = target.createRadialGradient(0, 0, 0, 0, 0, radius);
-          g.addColorStop(0, 'rgba(0,0,0,' + alpha + ')');
-          g.addColorStop(0.45, 'rgba(0,0,0,' + (alpha * 0.55) + ')');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          target.fillStyle = g;
-          target.fillRect(-radius, -radius, radius * 2, radius * 2);
-          target.restore();
-        });
+        var radius = r * (0.55 + 0.45 * life);
+        var x = dot.x * W, y = dot.y * H;
+        var g = target.createRadialGradient(x, y, 0, x, y, radius);
+        g.addColorStop(0, 'rgba(0,0,0,' + alpha + ')');
+        g.addColorStop(0.7, 'rgba(0,0,0,' + alpha + ')');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        target.fillStyle = g;
+        target.beginPath();
+        target.arc(x, y, radius, 0, Math.PI * 2);
+        target.fill();
       });
     };
 
@@ -275,13 +256,13 @@
       ctx.fillRect(0, 0, W, H);
       if (trail.length) {
         ctx.globalCompositeOperation = 'destination-out';
-        paintTrail(ctx, 0.5);
+        paintTrail(ctx, 0.85);
       }
       ctx.globalCompositeOperation = 'source-over';
 
       clearCtx.clearRect(0, 0, W, H);
       if (trail.length && clearGraded) {
-        paintTrail(clearCtx, 0.3);
+        paintTrail(clearCtx, 0.8);
         clearCtx.globalCompositeOperation = 'source-in';
         clearCtx.drawImage(clearGraded, 0, 0);
         // Cloud near the top has no hills behind it to reveal, so the clearing fades out towards the sky
@@ -304,8 +285,7 @@
       trail = trail.filter(function (dot) { return dot.life > 0; });
       var newest = trail[trail.length - 1];
       if (pointer.inside && (!newest || Math.abs(newest.x - pointer.x) + Math.abs(newest.y - pointer.y) > 0.025)) {
-        var angle = newest ? Math.atan2((pointer.y - newest.y) * heroH, (pointer.x - newest.x) * heroW) : Math.random() * Math.PI;
-        trail.push({ x: pointer.x, y: pointer.y, life: TRAIL_LIFE, angle: angle, wisps: makeWisps(angle) });
+        trail.push({ x: pointer.x, y: pointer.y, life: TRAIL_LIFE });
         if (trail.length > 40) trail.shift();
       } else if (pointer.inside && newest) {
         newest.life = Math.max(newest.life, TRAIL_LIFE * 0.85);
@@ -474,8 +454,7 @@
     window.addEventListener('mousemove', function (e) {
       dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
       var hovered = e.target.closest && e.target.closest('a, button, [data-cursor]');
-      var hiddenZone = e.target.closest && e.target.closest('.project-list li');
-      setMode(hiddenZone && window.innerWidth > 900 ? 'hidden' : hovered ? 'link' : '');
+      setMode(hovered ? 'link' : '');
       root.classList.add('visible');
     });
     document.addEventListener('mouseleave', function () { root.classList.remove('visible'); });
@@ -522,8 +501,6 @@
     var container = $('.modal-container');
     if (!container || !projectItems.length) return;
     var slider = $('.modal-slider');
-    var viewCursor = $('.view-cursor');
-    var viewLabel = $('.view-label');
     projectItems.forEach(function (li) {
       var slide = document.createElement('div');
       slide.className = 'modal';
@@ -539,6 +516,16 @@
         video.dataset.src = li.dataset.video;
         video.setAttribute('aria-hidden', 'true');
         slide.appendChild(video);
+      } else if (li.dataset.slides) {
+        // A design row shows its screens as a slideshow that cycles while the row is hovered
+        li.dataset.slides.split(',').forEach(function (src, i) {
+          var shot = document.createElement('img');
+          shot.src = src.trim();
+          shot.alt = '';
+          shot.loading = 'lazy';
+          shot.className = 'modal-shot' + (i === 0 ? ' is-on' : '');
+          slide.appendChild(shot);
+        });
       } else if (li.dataset.img) {
         var img = document.createElement('img');
         img.src = li.dataset.img;
@@ -558,12 +545,9 @@
       slider.appendChild(slide);
     });
 
-    var move = [
-      [gsap.quickTo(container, 'left', { duration: 0.8, ease: 'power3' }), gsap.quickTo(container, 'top', { duration: 0.8, ease: 'power3' })],
-      [gsap.quickTo(viewCursor, 'left', { duration: 0.5, ease: 'power3' }), gsap.quickTo(viewCursor, 'top', { duration: 0.5, ease: 'power3' })],
-      [gsap.quickTo(viewLabel, 'left', { duration: 0.45, ease: 'power3' }), gsap.quickTo(viewLabel, 'top', { duration: 0.45, ease: 'power3' })]
-    ];
-    var moveAll = function (x, y) { move.forEach(function (pair) { pair[0](x); pair[1](y); }); };
+    var moveX = gsap.quickTo(container, 'left', { duration: 0.8, ease: 'power3' });
+    var moveY = gsap.quickTo(container, 'top', { duration: 0.8, ease: 'power3' });
+    var moveAll = function (x, y) { moveX(x); moveY(y); };
     $$('.project-list').forEach(function (list) {
       list.addEventListener('mousemove', function (e) { moveAll(e.clientX, e.clientY); });
     });
@@ -577,14 +561,26 @@
       var playing = current.play();
       if (playing && playing.catch) playing.catch(function () {});
     };
-    var pauseAll = function () { videos.forEach(function (v) { if (!v.paused) v.pause(); }); };
+    var slideTimer = 0;
+    var showFor = function (index) {
+      clearInterval(slideTimer);
+      var shots = $$('.modal-shot', slider.children[index]);
+      if (shots.length < 2 || reduceMotion) return;
+      var at = 0;
+      slideTimer = setInterval(function () {
+        shots[at].classList.remove('is-on');
+        at = (at + 1) % shots.length;
+        shots[at].classList.add('is-on');
+      }, 1400);
+    };
+    var pauseAll = function () { clearInterval(slideTimer); videos.forEach(function (v) { if (!v.paused) v.pause(); }); };
     projectItems.forEach(function (li, index) {
       li.addEventListener('mouseenter', function (e) {
         moveAll(e.clientX, e.clientY);
         slider.style.top = (index * -100) + '%';
-        viewLabel.textContent = li.querySelector('h3 a') ? 'View' : 'Soon';
         document.body.classList.add('modal-active');
         playFor(index);
+        showFor(index);
       });
       li.addEventListener('mouseleave', function () { document.body.classList.remove('modal-active'); pauseAll(); });
       // The preview follows the cursor, so it hides over the Website / Source links to keep them visible and clickable
@@ -1169,6 +1165,116 @@
         scrollTrigger: { trigger: wrap, start: 'top 60%', endTrigger: goal || wrap, end: goal ? 'top 60%' : 'bottom 60%', scrub: 0.6 }
       });
     }
+  })();
+
+  /* ---------- Newspaper of achievements ---------- */
+  // Leaves turn around the spine like a newspaper: drag a page (or its dog-eared corner) across, tap it, or use the
+  // arrows. A drag past the middle completes the turn; a shorter one lets the page fall back. Phones show one page at a
+  // time, so every other step turns a leaf and the steps between slide over to the facing page.
+  (function newspaper() {
+    var paper = $('[data-paper]');
+    if (!paper) return;
+    var book = $('.paper-book', paper);
+    var leaves = $$('.leaf', book);
+    var prev = $('.paper-prev', paper), next = $('.paper-next', paper), count = $('.paper-count', paper);
+    var phone = window.matchMedia('(max-width: 640px)');
+    var total = leaves.length * 2;
+    var page = 0;  // phones: the page in view, 0 to total - 1; wider screens: twice the leaves turned
+
+    var turnedFor = function (at) { return phone.matches ? Math.ceil(at / 2) : at / 2; };
+    var setTurn = function (leaf, angle) {
+      leaf.style.setProperty('--turn', angle + 'deg');
+      // A page is darkest half way over, when it stands upright to the light
+      var shade = (Math.sin(Math.abs(angle) * Math.PI / 180) * 0.9).toFixed(2);
+      $$('.face', leaf).forEach(function (face) { face.style.setProperty('--shade', shade); });
+    };
+    var layout = function () {
+      var turned = turnedFor(page);
+      var onLeft = phone.matches && page % 2 === 1;
+      leaves.forEach(function (leaf, i) {
+        var isTurned = i < turned;
+        leaf.style.zIndex = isTurned ? i + 1 : leaves.length - i;
+        setTurn(leaf, isTurned ? -180 : 0);
+        var frontShown = i === turned && !onLeft, backShown = i === turned - 1 && (!phone.matches || onLeft);
+        $('.front', leaf).setAttribute('aria-hidden', frontShown ? 'false' : 'true');
+        $('.back', leaf).setAttribute('aria-hidden', backShown ? 'false' : 'true');
+      });
+      book.classList.toggle('at-start', turned === 0);
+      book.classList.toggle('at-end', turned === leaves.length);
+      book.classList.toggle('show-left', onLeft);
+      var last = phone.matches ? total - 1 : total;
+      prev.disabled = page === 0;
+      next.disabled = page >= last;
+      var label;
+      if (phone.matches) label = String(page + 1);
+      else label = turned === 0 ? '1' : turned === leaves.length ? String(total) : (turned * 2) + '-' + (turned * 2 + 1);
+      count.textContent = label + ' / ' + total;
+    };
+    var step = phone.matches ? 1 : 2;
+    var go = function (to) { page = Math.max(0, Math.min(phone.matches ? total - 1 : total, to)); layout(); };
+    prev.addEventListener('click', function () { go(page - step); });
+    next.addEventListener('click', function () { go(page + step); });
+    paper.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { go(page + step); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { go(page - step); e.preventDefault(); }
+    });
+    phone.addEventListener && phone.addEventListener('change', function () {
+      step = phone.matches ? 1 : 2;
+      page = phone.matches ? Math.min(page, total - 1) : Math.ceil(page / 2) * 2;
+      go(page);
+    });
+
+    var drag = null;
+    book.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      var rect = book.getBoundingClientRect();
+      drag = { spine: rect.left + rect.width / 2, pageW: rect.width / 2, startX: e.clientX, moved: false, leaf: null, angle: 0 };
+      book.setPointerCapture(e.pointerId);
+    });
+    book.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.startX;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 6) return;
+        drag.moved = true;
+        // Pick the leaf to lift: the right-hand page turns over going forward, the left-hand page turns back
+        var turned = turnedFor(page);
+        var onLeft = phone.matches ? page % 2 === 1 : e.clientX < drag.spine;
+        drag.forward = phone.matches ? dx < 0 : !onLeft;
+        // On a phone, swiping on toward the page beside the one in view only slides over to it
+        if (phone.matches && onLeft === drag.forward) return;
+        var index = drag.forward ? turned : turned - 1;
+        if (index < 0 || index >= leaves.length) return;
+        drag.leaf = leaves[index];
+        drag.leaf.style.zIndex = leaves.length + 1;
+        drag.leaf.classList.add('is-dragging');
+      }
+      if (!drag.leaf) return;
+      var x = Math.max(-1, Math.min(1, (e.clientX - drag.spine) / drag.pageW));
+      // Wide screens: the page edge stays under the pointer. Phones: one page width of swipe turns the page all the way
+      if (phone.matches) drag.angle = drag.forward ? -180 * (1 - Math.max(0, x)) : 180 * Math.min(0, x);
+      else drag.angle = -90 + Math.asin(x) * 180 / Math.PI;
+      setTurn(drag.leaf, drag.angle);
+    });
+    var release = function (e) {
+      if (!drag) return;
+      var finished = drag;
+      drag = null;
+      if (!finished.moved) {  // a tap turns the page
+        var rect = book.getBoundingClientRect();
+        var ahead = phone.matches ? e.clientX > window.innerWidth / 2 : e.clientX >= rect.left + rect.width / 2;
+        go(page + (ahead ? step : -step));
+        return;
+      }
+      if (!finished.leaf) { go(page + (finished.forward ? step : -step)); return; }
+      finished.leaf.classList.remove('is-dragging');
+      var done = finished.forward ? finished.angle < -90 : finished.angle > -90;
+      go(done ? page + (finished.forward ? step : -step) : page);
+    };
+    book.addEventListener('pointerup', release);
+    book.addEventListener('pointercancel', function () { if (drag && drag.leaf) drag.leaf.classList.remove('is-dragging'); drag = null; layout(); });
+    book.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    layout();
   })();
 
   /* ---------- Creative gallery + hero parallax ---------- */
