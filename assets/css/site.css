@@ -387,7 +387,8 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .paper { margin-top: clamp(36px, 6vh, 64px); }
 /* Two 3:4 pages side by side; site.js stacks the leaves and turns them around the spine */
 .paper-book {
-  position: relative; width: min(1040px, 100%); aspect-ratio: 3 / 2; margin: 0 auto; perspective: 2600px;
+  /* As wide as the column allows, but never taller than the screen */
+  position: relative; width: min(100%, 1400px, calc((100vh - 150px) * 1.5)); aspect-ratio: 3 / 2; margin: 0 auto; perspective: 3200px;
   transition: transform .9s var(--ease); touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 .paper-book.at-start { transform: translateX(-25%); }
