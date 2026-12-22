@@ -5,5 +5,21 @@ Allow: /
 User-agent: Googlebot-Image
 Disallow: /assets/img/hero-
 
+# AI-training crawlers and scrapers are not welcome; search engines stay allowed above
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: cohere-ai
+User-agent: Diffbot
+User-agent: Omgilibot
+User-agent: ImagesiftBot
+User-agent: Timpibot
+Disallow: /
+
 Sitemap: https://ravanayogan.github.io/sitemap.xml
 Sitemap: https://ravanayogan.github.io/notch-island/sitemap.xml
