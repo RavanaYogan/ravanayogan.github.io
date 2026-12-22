@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://ravanayogan.github.io/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/og-cover-front.jpg</image:loc></image:image>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/codsoft-restaurant-menu.webp</image:loc></image:image>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/codsoft-signup-flow.webp</image:loc></image:image>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://ravanayogan.github.io/projects/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/kumbha-hologram.webp</image:loc></image:image>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/yogan-toolz-app.webp</image:loc></image:image>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/notch-island-media.webp</image:loc></image:image>
@@ -20,11 +20,11 @@
   </url>
   <url>
     <loc>https://ravanayogan.github.io/about/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <image:image><image:loc>https://ravanayogan.github.io/assets/img/yogan-640.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://ravanayogan.github.io/contact/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
 </urlset>
