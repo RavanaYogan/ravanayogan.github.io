@@ -132,15 +132,22 @@
     var play = function (card) {
       var media = $('.live-media', card), video = $('video', card);
       if (!canPlay || !video || !video.dataset.src) return;
-      if (!video.src) video.src = video.dataset.src;
-      var p = video.play();
-      if (p && p.then) p.then(function () { media.classList.add('is-playing'); }).catch(function () {});
-      else media.classList.add('is-playing');
+      // The title frame stays for a moment before the clip starts, so a passing mouse downloads nothing
+      clearTimeout(card.titleHold);
+      card.titleHold = setTimeout(function () {
+        if (!video.src) video.src = video.dataset.src;
+        var p = video.play();
+        if (p && p.then) p.then(function () { media.classList.add('is-playing'); }).catch(function () {});
+        else media.classList.add('is-playing');
+      }, 700);
     };
     var pause = function (card) {
       var media = $('.live-media', card), video = $('video', card);
+      clearTimeout(card.titleHold);
       if (!video || !video.src) return;
       video.pause();
+      // Back to the title frame (its time is in the address), the same picture as the poster
+      video.currentTime = parseFloat(video.dataset.src.split('#t=')[1]) || 0;
       media.classList.remove('is-playing');
     };
     if (finePointer) {
