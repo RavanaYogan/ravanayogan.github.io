@@ -399,6 +399,7 @@
     });
 
     if (ScrollTrigger) {
+      ScrollTrigger.create({ start: 0, end: 'max', onUpdate: function (self) { button.style.setProperty('--read', (self.progress * 100).toFixed(1)); } });
       gsap.matchMedia().add('(min-width: 641px)', function () {
         // While scaled away the button is also hidden, so keyboard focus skips it
         gsap.set(wrap, { scale: 0, visibility: 'hidden' });
@@ -552,14 +553,24 @@
       list.addEventListener('mousemove', function (e) { moveAll(e.clientX, e.clientY); });
     });
     var videos = $$('video', slider);
+    // Every preview opens on its title frame, whose time is in the address (#t=)
+    var rewind = function (v) {
+      if (v.paused) return;
+      v.pause();
+      v.currentTime = parseFloat(v.dataset.src.split('#t=')[1]) || 0;
+    };
+    var titleHold = 0;
     var playFor = function (index) {
+      clearTimeout(titleHold);
       var slide = slider.children[index];
       var current = slide && $('video', slide);
-      videos.forEach(function (v) { if (v !== current && !v.paused) v.pause(); });
+      videos.forEach(function (v) { if (v !== current) rewind(v); });
       if (!current) return;
-      if (!current.getAttribute('src')) current.src = current.dataset.src;
-      var playing = current.play();
-      if (playing && playing.catch) playing.catch(function () {});
+      titleHold = setTimeout(function () {
+        if (!current.getAttribute('src')) current.src = current.dataset.src;
+        var playing = current.play();
+        if (playing && playing.catch) playing.catch(function () {});
+      }, 700);
     };
     var slideTimer = 0;
     var showFor = function (index) {
@@ -573,7 +584,7 @@
         shots[at].classList.add('is-on');
       }, 1400);
     };
-    var pauseAll = function () { clearInterval(slideTimer); videos.forEach(function (v) { if (!v.paused) v.pause(); }); };
+    var pauseAll = function () { clearInterval(slideTimer); clearTimeout(titleHold); videos.forEach(rewind); };
     projectItems.forEach(function (li, index) {
       li.addEventListener('mouseenter', function (e) {
         moveAll(e.clientX, e.clientY);
@@ -970,7 +981,10 @@
       var units = card.units, step = Math.min(55, Math.max(14, 3000 / units.length)), start = null, shown = 0, caret = null;
       var tick = function (now) {
         if (start === null) start = now;
-        var target = Math.min(units.length, Math.floor((now - start) / step) + 1);
+        // Quick scrollers are never left with a blank card: the typing speeds up to keep level with the thread
+        var box = card.li.getBoundingClientRect();
+        var seen = units.length * (window.innerHeight * 0.6 - box.top) / box.height;
+        var target = Math.min(units.length, Math.max(Math.floor((now - start) / step) + 1, shown + Math.ceil((seen - shown) * 0.2)));
         for (; shown < target; shown++) {
           units[shown].el.classList.add('on');
           if (units[shown].item) units[shown].item.classList.toggle('t-wait', false);
@@ -1167,6 +1181,120 @@
     }
   })();
 
+  /* ---------- Clipping viewer ---------- */
+  // Full-screen reader: swipe or arrows move on; pinch, wheel, click or double tap zoom. Returns null while there are no pictures
+  function clipViewer(pictures) {
+    if (!pictures.length || !window.HTMLDialogElement) return null;
+    var dialog = document.createElement('dialog');
+    dialog.className = 'clip-view';
+    dialog.setAttribute('aria-label', 'Newspaper clipping');
+    dialog.innerHTML = '<div class="clip-stage"><img alt=""></div><div class="clip-bar"><p aria-live="polite"></p>' +
+      '<button type="button" class="clip-prev" aria-label="Previous clipping">&larr;</button>' +
+      '<button type="button" class="clip-next" aria-label="Next clipping">&rarr;</button>' +
+      '<button type="button" class="clip-close" aria-label="Close">&times;</button></div>';
+    document.body.appendChild(dialog);
+    var stage = $('.clip-stage', dialog), image = $('img', stage), text = $('p', dialog);
+    var at = 0, zoom = 1, x = 0, y = 0, fingers = new Map(), pinch = 0, travel = 0, startX = 0, lastTap = 0;
+
+    var place = function (smooth) {
+      var spareX = Math.max(0, (image.offsetWidth * zoom - stage.clientWidth) / 2);
+      var spareY = Math.max(0, (image.offsetHeight * zoom - stage.clientHeight) / 2);
+      x = Math.max(-spareX, Math.min(spareX, x));
+      y = Math.max(-spareY, Math.min(spareY, y));
+      image.style.transitionDuration = smooth ? '' : '0s';
+      image.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + zoom + ')';
+      stage.classList.toggle('is-zoomed', zoom > 1);
+    };
+    // Zooms around a point on the screen, so what is under the finger or pointer stays there
+    var zoomTo = function (next, clientX, clientY, smooth) {
+      var box = stage.getBoundingClientRect();
+      var fromX = clientX - box.left - box.width / 2, fromY = clientY - box.top - box.height / 2;
+      next = Math.max(1, Math.min(6, next));
+      x = fromX - (fromX - x) * next / zoom;
+      y = fromY - (fromY - y) * next / zoom;
+      zoom = next;
+      place(smooth);
+    };
+    var show = function (index) {
+      at = (index + pictures.length) % pictures.length;
+      var picture = pictures[at], note = $('figcaption', picture.closest('.clip'));
+      image.src = picture.dataset.full || picture.src;
+      image.alt = picture.alt;
+      text.textContent = note ? note.textContent : picture.alt;
+      if (pictures.length > 1) text.appendChild(document.createElement('span')).textContent = (at + 1) + ' of ' + pictures.length;
+      zoom = 1;
+      x = y = 0;
+      place(false);
+    };
+    var spread = function () {
+      var two = Array.from(fingers.values());
+      return { size: Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y), x: (two[0].x + two[1].x) / 2, y: (two[0].y + two[1].y) / 2 };
+    };
+
+    $('.clip-prev', dialog).hidden = $('.clip-next', dialog).hidden = pictures.length < 2;
+    $('.clip-prev', dialog).addEventListener('click', function () { show(at - 1); });
+    $('.clip-next', dialog).addEventListener('click', function () { show(at + 1); });
+    $('.clip-close', dialog).addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' && pictures.length > 1) show(at + 1);
+      if (e.key === 'ArrowLeft' && pictures.length > 1) show(at - 1);
+    });
+    stage.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(zoom * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY, false); }, { passive: false });
+    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    stage.addEventListener('pointerdown', function (e) {
+      stage.setPointerCapture(e.pointerId);
+      if (!fingers.size) { travel = 0; startX = e.clientX; }
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, onImage: e.target === image });
+      if (fingers.size === 2) pinch = spread().size;
+    });
+    stage.addEventListener('pointermove', function (e) {
+      var finger = fingers.get(e.pointerId);
+      if (!finger) return;
+      var dx = e.clientX - finger.x, dy = e.clientY - finger.y;
+      finger.x = e.clientX;
+      finger.y = e.clientY;
+      travel += Math.abs(dx) + Math.abs(dy);
+      if (fingers.size === 2) {
+        var now = spread();
+        zoomTo(zoom * now.size / pinch, now.x, now.y, false);
+        pinch = now.size;
+        startX = null;  // a pinch is never also a swipe
+      } else if (zoom > 1) {
+        x += dx;
+        y += dy;
+        place(false);
+      }
+    });
+    stage.addEventListener('pointerup', function (e) {
+      var finger = fingers.get(e.pointerId);
+      fingers.delete(e.pointerId);
+      if (!finger || fingers.size || startX === null) return;
+      var moved = e.clientX - startX;
+      if (zoom === 1 && Math.abs(moved) > 60 && pictures.length > 1) return show(at + (moved < 0 ? 1 : -1));
+      if (travel > 10) return;
+      if (!finger.onImage) return dialog.close();
+      // Touch needs two taps, as a single one is how people steady the page; a mouse click zooms at once
+      if (e.pointerType !== 'mouse' && e.timeStamp - lastTap > 350) { lastTap = e.timeStamp; return; }
+      lastTap = 0;
+      zoomTo(zoom > 1 ? 1 : 2.5, e.clientX, e.clientY, true);
+    });
+    stage.addEventListener('pointercancel', function (e) { fingers.delete(e.pointerId); });
+
+    var openers = pictures.map(function (picture, index) {
+      var opener = document.createElement('button');
+      opener.type = 'button';
+      opener.className = 'clip-open';
+      opener.setAttribute('aria-label', 'Read clipping: ' + picture.alt);
+      picture.parentNode.insertBefore(opener, picture);
+      opener.appendChild(picture);
+      // Pointer taps come through the newspaper, which also has to tell them from page turns; this is for the keyboard
+      opener.addEventListener('click', function (e) { if (e.detail === 0) open(index); });
+      return opener;
+    });
+    var open = function (index) { fingers.clear(); dialog.showModal(); show(index); };
+    return function (opener) { open(openers.indexOf(opener)); };
+  }
+
   /* ---------- Newspaper of achievements ---------- */
   // Leaves turn around the spine like a newspaper: drag a page (or its dog-eared corner) across, tap it, or use the
   // arrows. A drag past the middle completes the turn; a shorter one lets the page fall back. Phones show one page at a
@@ -1198,6 +1326,7 @@
         var frontShown = i === turned && !onLeft, backShown = i === turned - 1 && (!phone.matches || onLeft);
         $('.front', leaf).setAttribute('aria-hidden', frontShown ? 'false' : 'true');
         $('.back', leaf).setAttribute('aria-hidden', backShown ? 'false' : 'true');
+        $$('.clip-open', leaf).forEach(function (btn) { btn.tabIndex = btn.closest('.face').getAttribute('aria-hidden') === 'false' ? 0 : -1; });
       });
       book.classList.toggle('at-start', turned === 0);
       book.classList.toggle('at-end', turned === leaves.length);
@@ -1224,11 +1353,15 @@
       go(page);
     });
 
+    // A tap on a clipping that has a picture opens it; anywhere else on the page a tap turns it
+    var openClip = clipViewer($$('.clip img', book));
+    if (openClip) $('.paper-hint').textContent = 'Swipe to turn the page, tap a clipping to read it';
+
     var drag = null;
     book.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return;
       var rect = book.getBoundingClientRect();
-      drag = { spine: rect.left + rect.width / 2, pageW: rect.width / 2, startX: e.clientX, moved: false, leaf: null, angle: 0 };
+      drag = { spine: rect.left + rect.width / 2, pageW: rect.width / 2, startX: e.clientX, moved: false, leaf: null, angle: 0, clip: e.target.closest('.clip-open') };
       book.setPointerCapture(e.pointerId);
     });
     book.addEventListener('pointermove', function (e) {
@@ -1260,6 +1393,7 @@
       if (!drag) return;
       var finished = drag;
       drag = null;
+      if (!finished.moved && finished.clip) { openClip(finished.clip); return; }
       if (!finished.moved) {  // a tap turns the page
         var rect = book.getBoundingClientRect();
         var ahead = phone.matches ? e.clientX > window.innerWidth / 2 : e.clientX >= rect.left + rect.width / 2;
@@ -1275,6 +1409,18 @@
     book.addEventListener('pointercancel', function () { if (drag && drag.leaf) drag.leaf.classList.remove('is-dragging'); drag = null; layout(); });
     book.addEventListener('dragstart', function (e) { e.preventDefault(); });
     layout();
+
+    // The first time the paper is in view its front page lifts once, to show that it turns
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      var peek = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        peek.disconnect();
+        if (page || drag) return;
+        setTurn(leaves[0], -28);
+        setTimeout(function () { if (!page && !drag) setTurn(leaves[0], 0); }, 700);
+      }, { threshold: 0.6 });
+      peek.observe(leaves[0]);
+    }
   })();
 
   /* ---------- Creative gallery + hero parallax ---------- */
@@ -1451,6 +1597,21 @@
       // Keyboard users continue from the top of the page, not from the footer
       if (!top.hasAttribute('tabindex')) top.setAttribute('tabindex', '-1');
       top.focus({ preventScroll: true });
+    });
+  });
+
+  /* ---------- Copy email ---------- */
+  $$('.copy-email').forEach(function (btn) {
+    if (!navigator.clipboard) return;
+    var label = $('span', btn), before = label.textContent, timer = 0;
+    var say = function (message) {
+      label.textContent = message;
+      clearTimeout(timer);
+      timer = setTimeout(function () { label.textContent = before; }, 2000);
+    };
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () { say('Copied'); }, function () { say('Not copied'); });
     });
   });
 

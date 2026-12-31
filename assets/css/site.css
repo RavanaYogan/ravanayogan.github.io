@@ -99,6 +99,13 @@ html.intro .preloader {
   position: relative; margin: 20px; width: 80px; height: 80px; border-radius: 50%;
   background: var(--dark-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
+/* A red ring fills around the button as the page is read; site.js sets --read from 0 to 100 */
+.menu-button::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; padding: 3px; pointer-events: none;
+  background: conic-gradient(var(--red) calc(var(--read, 0) * 1%), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
 .burger { position: relative; z-index: 1; width: 100%; }
 .burger::before, .burger::after {
   content: ""; display: block; position: relative; height: 1px; width: 40%; margin: auto;
@@ -220,7 +227,10 @@ html:not(.js) .wipe { display: none; }
 @keyframes rise { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-.more-work { display: flex; justify-content: center; margin-top: clamp(50px, 8vh, 100px); }
+.more-work { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(50px, 8vh, 100px); }
+.copy-email { background: none; color: inherit; font: inherit; cursor: pointer; }
+.copy-email[hidden] { display: none; }
+.copy-email span { min-width: 5.4em; }
 .page-hero + .section { margin-top: clamp(70px, 12vh, 140px); }
 .page-hero + .stack-section .stack-grid { margin-top: 0; }
 .about-page .about-side p { font-size: clamp(15px, 1.3vw, 19px); }
@@ -355,7 +365,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .t-item:hover::before { transform: scale(1.4); }
 .t-index { float: right; margin-left: 12px; font-size: 12px; letter-spacing: .08em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .t-index b { font-weight: 500; color: var(--dark); }
-.t-item time { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--red-deep); }
+.t-item time { display: inline-block; white-space: nowrap; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--red-deep); }
 .t-item h3 { font-size: clamp(22px, 2.6vw, 36px); font-weight: 400; margin: 8px 0 10px; }
 .t-item p { max-width: 720px; font-weight: 300; line-height: 1.6; color: #333; }
 .t-item .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
@@ -419,18 +429,35 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .news-page { position: relative; height: 100%; display: flex; flex-direction: column; gap: clamp(6px, 1.2vw, 14px);
   padding: clamp(12px, 2.6vw, 32px); color: #1c1b18; font-family: Georgia, "Times New Roman", serif; }
 .news-head { display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 2px solid #1c1b18;
-  font-size: clamp(8px, .9vw, 12px); letter-spacing: .12em; text-transform: uppercase; }
+  font-size: clamp(10px, .9vw, 12px); letter-spacing: .12em; text-transform: uppercase; }
 .news-mast { display: grid; justify-items: center; gap: 4px; padding-bottom: 8px; border-bottom: 3px double #1c1b18; text-align: center; }
 .news-mast strong { font-size: clamp(20px, 3.6vw, 50px); font-weight: 700; line-height: 1; letter-spacing: -.01em; }
-.news-kicker, .news-date { font-size: clamp(7px, .8vw, 11px); letter-spacing: .14em; text-transform: uppercase; }
+.news-kicker, .news-date { font-size: clamp(10px, .8vw, 11px); letter-spacing: .14em; text-transform: uppercase; }
 .news-title { font-size: clamp(13px, 1.9vw, 26px); font-weight: 700; line-height: 1.12; }
 .clip { margin: 0; display: grid; gap: 6px; }
 .clip-slot, .clip img { width: 100%; aspect-ratio: 4 / 3; border: 1px dashed #b8ae98; background: #ebe5d7; }
 .clip img { display: block; object-fit: cover; border-style: solid; filter: sepia(.15); }
 .clip-lead .clip-slot, .clip-lead img { aspect-ratio: 16 / 10; }
 .clip-slot { display: flex; align-items: center; justify-content: center; color: #8c836f; font-size: clamp(10px, 1.1vw, 14px); letter-spacing: .1em; text-transform: uppercase; }
-.clip figcaption { font-size: clamp(8px, .85vw, 12px); font-style: italic; color: #5d574a; }
+.clip figcaption { font-size: clamp(11px, .85vw, 12px); font-style: italic; color: #5d574a; }
 /* Grey bars stand in for the article text around each clipping */
+/* Clippings with a picture open full screen */
+.clip-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.clip-open:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+html:has(.clip-view[open]) { overflow: hidden; }
+.clip-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: rgba(12, 12, 13, .95); color: #fff; }
+.clip-view[open] { display: flex; flex-direction: column; animation: clip-in .3s ease-out; }
+.clip-view::backdrop { background: none; }
+@keyframes clip-in { from { opacity: 0; } }
+.clip-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.clip-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; transition: transform .3s cubic-bezier(.2, .7, .2, 1); -webkit-user-drag: none; }
+.clip-stage.is-zoomed img { cursor: grab; }
+.clip-bar { display: flex; align-items: center; gap: 10px; padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.clip-bar p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.4; }
+.clip-bar p span { display: block; color: #a9a9a9; font-size: 12px; font-variant-numeric: tabular-nums; }
+.clip-bar button { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #6a6a6a; border-radius: 50%; background: none; color: #fff; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, border-color .2s; }
+.clip-bar button:hover, .clip-bar button:focus-visible { background: var(--red); border-color: var(--red); }
+.clip-bar button[hidden] { display: none; }
 .news-lines { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(4px, .6vw, 7px) clamp(10px, 1.4vw, 18px); margin-top: auto; }
 .news-lines i { display: block; height: clamp(3px, .45vw, 6px); border-radius: 2px; background: #d6cfbf; }
 .news-lines i:nth-child(4n) { width: 70%; }
@@ -451,7 +478,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
   .paper-book.show-left { transform: translateX(-25%); }
   .face.front .news-page::after { width: 24px; height: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .leaf, .paper-book, .face::after { transition-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .leaf, .paper-book, .face::after, .clip-stage img { transition-duration: .01s; } .clip-view[open] { animation: none; } }
 
 /* ---------- Stack ---------- */
 .stack-section { margin-top: clamp(100px, 16vh, 200px); }
@@ -545,8 +572,8 @@ html:not(.js) .reveal .mask > span { transform: none; }
 .slide-card img { width: 100%; height: 100%; padding: 3.5%; object-fit: contain; }
 .slide-card figcaption { position: absolute; }
 .circle-wrap { position: relative; height: 50px; margin-top: clamp(80px, 12vh, 140px); }
-/* site.js scales the curve up from the top edge and back to nothing as the footer arrives; with no script or reduced motion it stays hidden */
-.circle-wrap .circle { position: absolute; left: -10%; width: 120%; height: 1550%; background: #fff; border-radius: 0 0 50% 50%; box-shadow: 0 60px 50px rgba(0,0,0,.75); z-index: 1; transform: scaleY(0); transform-origin: 50% 0; will-change: transform; }
+/* The curve hangs from the footer's top edge, so it flattens onto it with no gap. site.js scales it up and back to nothing as the footer arrives; with no script or reduced motion it stays hidden */
+.circle-wrap .circle { position: absolute; top: 100%; left: -10%; width: 120%; height: 1450%; background: #fff; border-radius: 0 0 50% 50%; box-shadow: 0 60px 50px rgba(0,0,0,.75); z-index: 1; transform: scaleY(0); transform-origin: 50% 0; will-change: transform; }
 
 /* ---------- Contact ---------- */
 .contact { position: relative; background: var(--dark); color: #fff; }
@@ -563,7 +590,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* "together" and the back-to-top arrow share a line on small screens; on wide ones the arrow floats in the margin as before */
 .contact-title .title-end { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .to-top {
-  position: absolute; top: calc(30% - 22px); left: calc(100% - 12px); width: 48px; height: 48px;
+  position: absolute; top: calc(30% - 22px); left: min(100% - 12px, 100% + var(--pad) - 160px); width: 48px; height: 48px;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; color: #fff;
   -webkit-tap-highlight-color: transparent;
 }
@@ -610,7 +637,8 @@ html:not(.js) .reveal .mask > span { transform: none; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .contact-cta { position: static; display: flex; justify-content: center; margin-top: 40px; }
-  .to-top { position: static; margin-right: -8px; }
+  /* Clear of the fixed menu button, which is 100px wide with its margin, or 78px on phones */
+  .to-top { position: static; margin-right: max(-8px, 108px - var(--pad)); }
   /* The arrow sits beside the heading's last line: bottom-aligned to a 48px line box, the arrow's own height */
   .contact-title .title-end { align-items: flex-end; }
   .contact-title .line-end { display: flex; align-items: center; min-height: 48px; }
@@ -638,6 +666,7 @@ html:not(.js) .reveal .mask > span { transform: none; }
   .logo:hover .yogan { transform: none; }
   .menu-button-wrap { transform: scale(1); visibility: visible; }
   .menu-button { width: 64px; height: 64px; margin: 14px; }
+  .to-top { margin-right: max(-8px, 86px - var(--pad)); }
   .about-facts { grid-template-columns: 1fr 1fr; }
 }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
@@ -692,7 +721,7 @@ html, body { overflow-x: hidden; }
 main, .creative, .contact { overflow-x: clip; }
 @media (max-width: 900px) {
   .circle-wrap { margin-top: 60px; }
-  .circle-wrap .circle { left: -20%; width: 140%; height: 640%; box-shadow: 0 40px 40px rgba(0,0,0,.6); }
+  .circle-wrap .circle { left: -20%; width: 140%; height: 540%; box-shadow: 0 40px 40px rgba(0,0,0,.6); }
   /* Phones and tablets: no cylinder. A flat looping strip of even 4:3 cards that can be swiped; site.js eases the
      side cards down a little so the middle one leads */
   .creative { padding-bottom: 72px; }
@@ -850,7 +879,14 @@ main, .creative, .contact { overflow-x: clip; }
   .btn-round:active::after { top: -25%; width: 150%; }
   .btn-round:active span { color: #fff; }
   .project-row:active { opacity: .6; }
+  /* Room for a fingertip around the small text links */
+  .project-row .sub-links { gap: 0 18px; flex-wrap: wrap; }
+  .project-row .sub-links a { padding: 8px 0; }
+  .logo { padding: 8px 0; margin: -8px 0; }
 }
+/* The stack hint names the gesture that works on this screen */
+.for-touch { display: none; }
+@media (hover: none) { .for-touch { display: inline; } .for-mouse { display: none; } }
 /* Landscape phones: the hero fits one short screen, with the copy beside the rider as on desktop */
 @media (orientation: landscape) and (max-height: 520px) {
   .landing { min-height: 320px; }
@@ -859,6 +895,8 @@ main, .creative, .contact { overflow-x: clip; }
   .slider-wrap { bottom: 5vh; }
   .slider p { font-size: 30vh; }
 }
+/* Landscape phones: the newspaper keeps a readable page width and may stand taller than the screen */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 641px) { .paper-book { width: min(100%, 660px); } }
 /* Mid-size desktops: keep the Get in touch circle clear of the email and phone buttons */
 @media (min-width: 1101px) and (max-width: 1400px) { .contact-cta { left: auto; right: 0; } }
 
@@ -911,7 +949,7 @@ main, .creative, .contact { overflow-x: clip; }
 .live-stars.is-live .live-dot { background: #2fbf71; box-shadow: 0 0 0 3px rgba(47, 191, 113, .18); }
 .live-meta { font-size: 12px; color: var(--muted); text-align: right; }
 /* A private repo has no stars to show, so the badge says why */
-.live-private { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; border: 1px solid #d4d4d4; border-radius: 999px; padding: 5px 11px; color: #444; }
+.live-private { display: inline-flex; flex-shrink: 0; align-items: center; gap: 7px; white-space: nowrap; font-size: 13px; border: 1px solid #d4d4d4; border-radius: 999px; padding: 5px 11px; color: #444; }
 .live-private::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4c8dff; box-shadow: 0 0 0 3px rgba(76, 141, 255, .18); }
 .live-cards + .project-list { margin-top: 0; }
 @media (max-width: 640px) { .live-cards { grid-template-columns: 1fr; } }
