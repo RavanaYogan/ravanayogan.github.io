@@ -248,6 +248,8 @@ html:not(.js) .wipe { display: none; }
 .reveal .mask { position: relative; display: inline-flex; overflow: hidden; }
 .reveal .mask > span { display: inline-block; transform: translateY(100%); transition: transform .5s; transition-delay: calc(var(--i) * .01s); }
 .reveal.in-view .mask > span { transform: translateY(0); }
+/* An underline does not reach into the masks, so a link's words carry their own */
+.reveal a, .reveal a .mask > span { text-decoration: underline; text-underline-offset: 3px; }
 html:not(.js) .reveal .mask > span { transform: none; }
 
 /* ---------- About / description ---------- */

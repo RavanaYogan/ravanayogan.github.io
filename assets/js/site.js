@@ -480,18 +480,27 @@
   };
   var reveals = $$('.reveal');
   reveals.forEach(function (el) {
-    var words = el.textContent.trim().split(/\s+/);
-    el.textContent = '';
-    words.forEach(function (word, i) {
-      var mask = document.createElement('span');
-      mask.className = 'mask';
-      var inner = document.createElement('span');
-      inner.style.setProperty('--i', i);
-      inner.textContent = word;
-      mask.appendChild(inner);
-      el.appendChild(mask);
-      el.appendChild(document.createTextNode(' '));
-    });
+    var i = 0;
+    // Only the text is split into words, so a link inside the paragraph stays a link
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+        if (child.nodeType === 1) { split(child); return; }
+        if (child.nodeType !== 3) return;
+        var parts = document.createDocumentFragment();
+        child.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (!part.trim()) { parts.appendChild(document.createTextNode(' ')); return; }
+          var mask = document.createElement('span');
+          mask.className = 'mask';
+          var inner = document.createElement('span');
+          inner.style.setProperty('--i', i++);
+          inner.textContent = part;
+          mask.appendChild(inner);
+          parts.appendChild(mask);
+        });
+        node.replaceChild(parts, child);
+      });
+    })(el);
   });
   observeOnce(reveals, 'in-view', { threshold: 0.1 });
 
